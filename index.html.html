@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinCore B2B — Terminal de Inteligência Comercial & Rentabilidade</title>
+  
+  <!-- Google Fonts: Space Grotesk (Display), Inter (UI), JetBrains Mono (Financial Tabular) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090D',
+              900: '#0B0E14',
+              850: '#121620',
+              800: '#181E2B',
+              700: '#242C3D',
+            },
+            alabaster: {
+              50: '#FAF8F5',
+              100: '#F6F5F1',
+              200: '#ECE9E2',
+              300: '#E5E2DC',
+              400: '#D1CCC0',
+            },
+            bullion: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F6F5F1;
+      color: #0B0E14;
+      letter-spacing: -0.005em;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Editorial Hairline Cards */
+    .swiss-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E2DC;
+      border-radius: 10px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .swiss-card:hover {
+      border-color: #D1CCC0;
+    }
+
+    /* Subtle Paper Grid Texture on Header */
+    .ticker-bar {
+      background-color: #0B0E14;
+      border-bottom: 1px solid #1E2430;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F5F1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1CCC0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A8A295;
+    }
+
+    /* Smooth transitions */
+    .tab-panel {
+      animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print optimization for Relatório Individual (Ficha 360°) */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #0B0E14 !important;
+      }
+      #sidebar, #top-header, #market-ticker, .no-print, #toast-container {
+        display: none !important;
+      }
+      #main-wrapper {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      .swiss-card {
+        border: 1px solid #D1CCC0 !important;
+        box-shadow: none !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-bullion-500 selection:text-obsidian-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-obsidian-950/75 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR FIXA: DEEP OBSIDIAN (#0B0E14) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-obsidian-900 text-slate-400 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-[#1E2430]">
+      <!-- Brand Header -->
+      <div class="h-16 flex items-center justify-between px-5 border-b border-[#1E2430] bg-obsidian-950/60">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-bullion-500 to-bullion-700 flex items-center justify-center text-obsidian-950 font-bold border border-bullion-400/40">
+            <i data-lucide="candlestick-chart" class="w-5 h-5 stroke-[2.2]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display text-white font-bold tracking-tight text-base leading-none">FINCORE</span>
+              <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-bullion-500/15 text-bullion-400 border border-bullion-500/30">B2B</span>
+            </div>
+            <span class="text-[10px] uppercase tracking-[0.14em] text-slate-500 font-medium block mt-1">Commercial Terminal</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex-1 overflow-y-auto py-5 px-3 space-y-1">
+        <p class="px-3 text-[10px] font-mono-num font-semibold uppercase tracking-[0.16em] text-slate-500 mb-2.5">01 // Operação & Carteira</p>
+        
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all bg-obsidian-800 text-white border border-bullion-500/40">
+          <i data-lucide="layout-grid" class="w-4 h-4 shrink-0 text-bullion-400"></i>
+          <span>Visão Executiva</span>
+        </button>
+
+        <button onclick="switchTab('clientes')" data-nav="clientes" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all text-slate-400 hover:bg-obsidian-850 hover:text-slate-100 border border-transparent">
+          <div class="flex items-center gap-3">
+            <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+            <span>Carteira de Clientes</span>
+          </div>
+          <span id="nav-badge-clientes" class="font-mono-num text-[11px] bg-obsidian-850 text-slate-300 border border-[#1E2430] px-2 py-0.5 rounded">0</span>
+        </button>
+
+        <button onclick="switchTab('vendas')" data-nav="vendas" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all text-slate-400 hover:bg-obsidian-850 hover:text-slate-100 border border-transparent">
+          <div class="flex items-center gap-3">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+            <span>Vendas & Movimentos</span>
+          </div>
+          <span id="nav-badge-vendas" class="font-mono-num text-[11px] bg-obsidian-850 text-slate-300 border border-[#1E2430] px-2 py-0.5 rounded">0</span>
+        </button>
+
+        <button onclick="switchTab('bonificacoes')" data-nav="bonificacoes" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all text-slate-400 hover:bg-obsidian-850 hover:text-slate-100 border border-transparent">
+          <div class="flex items-center gap-3">
+            <i data-lucide="percent" class="w-4 h-4 shrink-0"></i>
+            <span>Bonificações & Verbas</span>
+          </div>
+          <span id="nav-badge-bonif" class="font-mono-num text-[11px] bg-bullion-500/15 text-bullion-400 border border-bullion-500/30 px-2 py-0.5 rounded">0</span>
+        </button>
+
+        <div class="pt-5 pb-1">
+          <p class="px-3 text-[10px] font-mono-num font-semibold uppercase tracking-[0.16em] text-slate-500 mb-2.5">02 // Inteligência & Risco</p>
+        </div>
+
+        <button onclick="switchTab('rentabilidade')" data-nav="rentabilidade" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all text-slate-400 hover:bg-obsidian-850 hover:text-slate-100 border border-transparent">
+          <i data-lucide="crosshair" class="w-4 h-4 shrink-0"></i>
+          <span>Matriz de Rentabilidade</span>
+        </button>
+
+        <button onclick="switchTab('relatorio')" data-nav="relatorio" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all text-slate-400 hover:bg-obsidian-850 hover:text-slate-100 border border-transparent">
+          <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+          <span>Dossiê Individual 360°</span>
+        </button>
+      </div>
+
+      <!-- Footer / Data Sync -->
+      <div class="p-4 border-t border-[#1E2430] bg-obsidian-950/60 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] font-mono-num text-slate-400">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            LOCAL DB ONLINE
+          </span>
+          <span class="text-slate-500">v2.4</span>
+        </div>
+        <button onclick="confirmResetDemoData()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-[#1E2430] hover:border-bullion-500/40 hover:bg-obsidian-850 text-xs font-medium text-slate-300 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-bullion-400"></i>
+          <span>Restaurar Base Demo</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div id="main-wrapper" class="flex-1 lg:ml-64 flex flex-col min-w-0">
+      
+      <!-- MARKET TICKER / PORTFOLIO HEALTH STRIP -->
+      <div id="market-ticker" class="ticker-bar text-slate-300 px-4 sm:px-6 lg:px-8 py-1.5 text-[11px] font-mono-num flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-4 overflow-x-auto whitespace-nowrap">
+          <span class="flex items-center gap-1.5 text-bullion-400 font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-bullion-400 animate-ping"></span>
+            CARTEIRA ATIVA
+          </span>
+          <span class="text-slate-600">|</span>
+          <span>MARGEM REAL: <strong id="ticker-margem" class="text-emerald-400">0,0%</strong></span>
+          <span class="text-slate-600">|</span>
+          <span>ÍNDICE BONIF.: <strong id="ticker-bonif" class="text-bullion-400">0,0%</strong> <span class="text-slate-500">(TETO 8,0%)</span></span>
+          <span class="text-slate-600 hidden md:inline">|</span>
+          <span class="hidden md:inline">TICKET MÉDIO CONTA: <strong id="ticker-ticket" class="text-white">R$ 0,00</strong></span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-slate-400">
+          <span>EXERCÍCIO 2026</span>
+          <span class="text-slate-600">•</span>
+          <span id="ticker-health-status" class="text-emerald-400 font-semibold">SAÚDE NOMINAL</span>
+        </div>
+      </div>
+
+      <!-- TOP HEADER COM FILTROS GLOBAIS -->
+      <header id="top-header" class="sticky top-0 z-20 bg-alabaster-100/95 backdrop-blur-md border-b border-alabaster-300 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-obsidian-900 hover:bg-alabaster-200 border border-alabaster-300">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="page-title" class="text-lg sm:text-xl font-bold text-obsidian-900 leading-tight">Visão Executiva</h1>
+              <span id="page-period-pill" class="hidden sm:inline-block font-mono-num text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-obsidian-900 text-bullion-400">YTD 2026</span>
+            </div>
+            <p id="page-subtitle" class="text-xs text-slate-600 hidden sm:block mt-0.5">Monitoramento institucional de receita líquida, erosão por bonificações e margem real</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Quick Action: Nova Venda -->
+          <button onclick="switchTab('vendas')" class="hidden xl:inline-flex items-center gap-1.5 bg-white hover:bg-alabaster-50 text-obsidian-900 border border-alabaster-300 text-xs font-semibold px-3 py-2 rounded-lg transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-bullion-600"></i>
+            <span>Lançar Operação</span>
+          </button>
+
+          <!-- Global Period Filter -->
+          <div class="relative">
+            <select id="global-period" onchange="handleGlobalFilterChange()" class="appearance-none bg-white border border-alabaster-300 text-obsidian-900 font-mono-num text-xs font-medium rounded-lg pl-8 pr-7 py-2 focus:outline-none focus:border-obsidian-900 cursor-pointer">
+              <option value="all">Acumulado Ano (2026)</option>
+              <option value="month">Mês Atual (Nov/Dez)</option>
+              <option value="2026-Q1">1º Trimestre (Q1)</option>
+              <option value="2026-Q2">2º Trimestre (Q2)</option>
+              <option value="2026-Q3">3º Trimestre (Q3)</option>
+              <option value="2026-Q4">4º Trimestre (Q4)</option>
+            </select>
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-bullion-600 absolute left-2.5 top-2.5 pointer-events-none"></i>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2 top-2.5 pointer-events-none"></i>
+          </div>
+
+          <!-- Global Quick Search -->
+          <div class="relative hidden md:block">
+            <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Buscar conta ou CNPJ..." class="bg-white border border-alabaster-300 text-obsidian-900 text-xs rounded-lg pl-8 pr-3 py-2 w-44 lg:w-52 focus:outline-none focus:border-obsidian-900 placeholder:text-slate-400" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none"></i>
+          </div>
+
+          <!-- Export / Import Dropdown -->
+          <div class="relative" id="export-menu-wrapper">
+            <button onclick="toggleExportMenu()" class="flex items-center gap-1.5 bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition border border-obsidian-700">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-bullion-400"></i>
+              <span class="hidden sm:inline">Dados & Backup</span>
+            </button>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl border border-alabaster-300 shadow-lg py-1.5 z-50 text-xs">
+              <div class="px-3.5 py-1.5 font-mono-num text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Exportação Institucional</div>
+              <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2 hover:bg-alabaster-50 flex items-center gap-2.5 text-obsidian-900 font-medium">
+                <i data-lucide="table" class="w-4 h-4 text-emerald-600"></i>
+                <span>Exportar Carteira (CSV/Excel)</span>
+              </button>
+              <button onclick="exportJSON()" class="w-full text-left px-3.5 py-2 hover:bg-alabaster-50 flex items-center gap-2.5 text-obsidian-900 font-medium">
+                <i data-lucide="braces" class="w-4 h-4 text-bullion-600"></i>
+                <span>Snapshot Completo (JSON)</span>
+              </button>
+              <div class="border-t border-alabaster-200 my-1"></div>
+              <div class="px-3.5 py-1.5 font-mono-num text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Restauração</div>
+              <label class="w-full text-left px-3.5 py-2 hover:bg-alabaster-50 flex items-center gap-2.5 text-obsidian-900 font-medium cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+                <span>Importar Arquivo JSON</span>
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 1: VISÃO EXECUTIVA & RANKINGS                      -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+          <!-- KPI Cards Row com Sparklines SVG & Tipografia Monoespaçada -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <!-- KPI 1: Receita Bruta -->
+            <div class="swiss-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Receita Bruta</span>
+                  <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">+14,2%</span>
+                </div>
+                <div id="kpi-receita-bruta" class="font-mono-num text-2xl font-bold text-obsidian-900 tracking-tight">R$ 0,00</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-alabaster-200 flex items-center justify-between">
+                <div class="text-[11px]">
+                  <span class="text-slate-400 block">Receita Líquida</span>
+                  <span id="kpi-receita-liquida" class="font-mono-num font-semibold text-obsidian-900">R$ 0,00</span>
+                </div>
+                <!-- Minimalist SVG Sparkline -->
+                <svg class="w-16 h-7 text-obsidian-900" viewBox="0 0 64 28" fill="none">
+                  <path d="M2 24L14 19L26 21L38 12L50 14L62 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="4" r="2.5" fill="#D97706"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI 2: CMV / Custo Direto -->
+            <div class="swiss-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Custo Direto (CMV)</span>
+                  <span id="kpi-cmv-pct" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-alabaster-100 text-slate-700 border border-alabaster-300">0,0%</span>
+                </div>
+                <div id="kpi-cmv" class="font-mono-num text-2xl font-bold text-obsidian-900 tracking-tight">R$ 0,00</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-alabaster-200 flex items-center justify-between">
+                <div class="text-[11px]">
+                  <span class="text-slate-400 block">Eficiência Industrial</span>
+                  <span class="font-mono-num font-semibold text-slate-700">Dentro do Padrão</span>
+                </div>
+                <svg class="w-16 h-7 text-slate-400" viewBox="0 0 64 28" fill="none">
+                  <path d="M2 14L14 15L26 13L38 16L50 14L62 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI 3: Total Bonificações -->
+            <div class="swiss-card p-5 flex flex-col justify-between border-l-2 border-l-bullion-500">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Bonificações</span>
+                  <span id="kpi-bonif-pct" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-bullion-700 border border-amber-200">0,0%</span>
+                </div>
+                <div id="kpi-bonificacoes" class="font-mono-num text-2xl font-bold text-bullion-600 tracking-tight">R$ 0,00</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-alabaster-200 flex items-center justify-between">
+                <div class="text-[11px]">
+                  <span class="text-slate-400 block">Política Máxima</span>
+                  <span class="font-mono-num font-semibold text-obsidian-900">Teto: 8,0%</span>
+                </div>
+                <svg class="w-16 h-7 text-bullion-500" viewBox="0 0 64 28" fill="none">
+                  <path d="M2 22L14 18L26 20L38 11L50 15L62 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="8" r="2.5" fill="#D97706"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI 4: Margem Líquida Real -->
+            <div class="swiss-card p-5 flex flex-col justify-between border-l-2 border-l-emerald-500">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Margem Líquida Real</span>
+                  <span id="kpi-margem-pct" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">0,0%</span>
+                </div>
+                <div id="kpi-margem-rs" class="font-mono-num text-2xl font-bold text-emerald-600 tracking-tight">R$ 0,00</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-alabaster-200 flex items-center justify-between">
+                <div class="text-[11px]">
+                  <span class="text-slate-400 block">Meta Média Carteira</span>
+                  <span class="font-mono-num font-semibold text-obsidian-900">19,2%</span>
+                </div>
+                <svg class="w-16 h-7 text-emerald-500" viewBox="0 0 64 28" fill="none">
+                  <path d="M2 23L14 20L26 16L38 17L50 9L62 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="5" r="2.5" fill="#10B981"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI 5: Contas em Alerta / Risco -->
+            <div class="swiss-card p-5 flex flex-col justify-between border-l-2 border-l-rose-600">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Contas em Alerta</span>
+                  <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">RISCO</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span id="kpi-risco-count" class="font-mono-num text-2xl font-bold text-rose-600">0</span>
+                  <span id="kpi-risco-total" class="font-mono-num text-xs text-slate-400">/ 0 contas</span>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-alabaster-200 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">Margem &lt; Meta ou Bonif &gt; 8%</span>
+                <button onclick="switchTab('rentabilidade')" class="font-mono-num font-semibold text-obsidian-900 hover:text-bullion-600 underline underline-offset-2">Auditar &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Chart 1: Evolução Mensal -->
+            <div class="lg:col-span-7 swiss-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-alabaster-200">
+                <div>
+                  <h3 class="text-base font-bold text-obsidian-900">Curva de Faturamento vs. Margem Real vs. Bonificações</h3>
+                  <p class="text-xs text-slate-500">Série histórica mensal com linha de referência de meta (19%)</p>
+                </div>
+                <span class="font-mono-num text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-alabaster-100 text-obsidian-900 border border-alabaster-300">BRL (R$)</span>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="chart-evolucao"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Matriz de Rentabilidade (Dispersão) -->
+            <div class="lg:col-span-5 swiss-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-alabaster-200">
+                <div>
+                  <h3 class="text-base font-bold text-obsidian-900">Dispersão: Volume vs. Margem Líquida (%)</h3>
+                  <p class="text-xs text-slate-500">Posição relativa de cada conta frente à meta</p>
+                </div>
+                <span class="font-mono-num text-[10px] font-semibold uppercase px-2.5 py-1 rounded bg-obsidian-900 text-bullion-400">SCATTER</span>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="chart-dispersao"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rankings Lado a Lado -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top 5 Mais Rentáveis -->
+            <div class="swiss-card overflow-hidden">
+              <div class="px-5 py-4 border-b border-alabaster-200 flex items-center justify-between bg-alabaster-50">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-obsidian-900">Top 5 Geradores de Lucro Líquido</h3>
+                    <p class="text-[11px] text-slate-500">Contas com maior contribuição financeira efetiva (R$)</p>
+                  </div>
+                </div>
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">ALTA PERFORMANCE</span>
+              </div>
+              <div class="divide-y divide-alabaster-200" id="ranking-top-rentaveis">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Top 5 Ofensores de Margem -->
+            <div class="swiss-card overflow-hidden">
+              <div class="px-5 py-4 border-b border-alabaster-200 flex items-center justify-between bg-alabaster-50">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-obsidian-900">Top 5 Ofensores de Margem</h3>
+                    <p class="text-[11px] text-slate-500">Contas com erosão por bonificações ou abaixo da meta</p>
+                  </div>
+                </div>
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded">REVISÃO COMERCIAL</span>
+              </div>
+              <div class="divide-y divide-alabaster-200" id="ranking-ofensores">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 2: CARTEIRA DE CLIENTES (GESTÃO & STACKED BARS)    -->
+        <!-- ========================================================= -->
+        <section id="tab-clientes" class="tab-panel hidden space-y-6">
+          <!-- Header & Action Bar -->
+          <div class="swiss-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3 flex-1">
+              <div class="relative flex-1 min-w-[220px] max-w-sm">
+                <input type="text" id="filter-cliente-search" oninput="renderClientesTable()" placeholder="Filtrar Razão Social, Fantasia ou CNPJ..." class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg pl-9 pr-3 py-2 text-xs text-obsidian-900 focus:outline-none focus:border-obsidian-900" />
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              </div>
+
+              <select id="filter-cliente-segmento" onchange="renderClientesTable()" class="bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 text-xs text-obsidian-900 font-medium focus:outline-none focus:border-obsidian-900">
+                <option value="all">Todos os Segmentos</option>
+                <option value="Varejo Alimentar">Varejo Alimentar</option>
+                <option value="Atacado & Distribuição">Atacado & Distribuição</option>
+                <option value="Indústria & Manufatura">Indústria & Manufatura</option>
+                <option value="Food Service & Redes">Food Service & Redes</option>
+                <option value="Farma & Saúde">Farma & Saúde</option>
+              </select>
+
+              <select id="filter-cliente-status" onchange="renderClientesTable()" class="bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 text-xs text-obsidian-900 font-medium focus:outline-none focus:border-obsidian-900">
+                <option value="all">Todos os Status</option>
+                <option value="Saudável">Saudável</option>
+                <option value="Atenção">Atenção</option>
+                <option value="Crítico">Crítico / Ofensor</option>
+              </select>
+
+              <select id="filter-cliente-vendedor" onchange="renderClientesTable()" class="bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 text-xs text-obsidian-900 font-medium focus:outline-none focus:border-obsidian-900">
+                <option value="all">Todos os Executivos</option>
+              </select>
+            </div>
+
+            <button onclick="openClienteModal()" class="inline-flex items-center justify-center gap-2 bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg border border-obsidian-700 transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4 text-bullion-400"></i>
+              <span>Cadastrar Conta</span>
+            </button>
+          </div>
+
+          <!-- Legenda da Barra Segmentada de Composição -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-600">
+            <span class="font-semibold text-obsidian-900">Decomposição Visual da Receita Bruta:</span>
+            <div class="flex flex-wrap items-center gap-4 font-mono-num">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-700"></span>CMV</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-400"></span>Impostos/Desc.</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-bullion-500"></span>Bonificações</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span>Margem Líquida</span>
+            </div>
+          </div>
+
+          <!-- Clientes Table (Terminal Style) -->
+          <div class="swiss-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-alabaster-50 border-b border-alabaster-300 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Conta / Identificação</th>
+                    <th class="py-3.5 px-4">Segmento & Executivo</th>
+                    <th class="py-3.5 px-4 text-right">Receita Bruta</th>
+                    <th class="py-3.5 px-4 min-w-[180px]">Estrutura de Margem</th>
+                    <th class="py-3.5 px-4 text-right">Bonificações</th>
+                    <th class="py-3.5 px-4 text-right">Margem / Meta</th>
+                    <th class="py-3.5 px-4 text-center">Status</th>
+                    <th class="py-3.5 px-4 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="clientes-table-body" class="divide-y divide-alabaster-200 text-xs">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 3: REGISTRO DE VENDAS E MOVIMENTAÇÕES              -->
+        <!-- ========================================================= -->
+        <section id="tab-vendas" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Lançamento Rápido -->
+            <div class="lg:col-span-4 swiss-card p-5 h-fit">
+              <div class="flex items-center gap-3 mb-4 pb-3 border-b border-alabaster-200">
+                <div class="w-8 h-8 rounded-lg bg-obsidian-900 text-bullion-400 flex items-center justify-center">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-obsidian-900">Nova Movimentação</h3>
+                  <p class="text-[11px] text-slate-500">Simulação instantânea de margem líquida</p>
+                </div>
+              </div>
+
+              <form id="form-venda" onsubmit="handleSaveVenda(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Data *</label>
+                    <input type="date" id="venda-data" required class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Tipo Operação *</label>
+                    <select id="venda-tipo" onchange="updateVendaPreview()" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+                      <option value="Venda">Venda Faturada</option>
+                      <option value="Devolução">Devolução (-)</option>
+                      <option value="Ajuste Financeiro">Ajuste Financeiro</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-obsidian-900 mb-1">Cliente *</label>
+                  <select id="venda-cliente" required class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+                    <!-- Options populated by JS -->
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Valor Bruto (R$) *</label>
+                    <input type="number" step="0.01" min="0" id="venda-bruto" oninput="updateVendaPreview()" required placeholder="0,00" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Custo CMV (R$) *</label>
+                    <input type="number" step="0.01" min="0" id="venda-cmv" oninput="updateVendaPreview()" required placeholder="0,00" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Desconto (R$)</label>
+                    <input type="number" step="0.01" min="0" id="venda-desconto" oninput="updateVendaPreview()" value="0" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Liquidação *</label>
+                    <select id="venda-status" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+                      <option value="Pago">Liquidado / Pago</option>
+                      <option value="Em Aberto">A Vencer</option>
+                      <option value="Vencido">Inadimplente / Vencido</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-obsidian-900 mb-1">Referência / Nota Fiscal</label>
+                  <input type="text" id="venda-obs" placeholder="Ex: NF 2190 - Pedido Reposição" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+                </div>
+
+                <!-- Terminal Operation Preview Box -->
+                <div class="bg-obsidian-900 text-white rounded-xl p-4 border border-[#1E2430] space-y-2.5">
+                  <div class="flex items-center justify-between font-mono-num text-[10px] text-slate-400">
+                    <span>SIMULAÇÃO OPERACIONAL (IMP. 12%)</span>
+                    <span id="preview-op-badge" class="px-2 py-0.5 rounded bg-obsidian-800 text-slate-300 font-semibold">AGUARDANDO</span>
+                  </div>
+                  <div class="flex items-baseline justify-between pt-1">
+                    <div>
+                      <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Margem Contribuição</span>
+                      <span id="preview-op-margem-rs" class="font-mono-num text-lg font-bold text-emerald-400">R$ 0,00</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Margem %</span>
+                      <span id="preview-op-margem-pct" class="font-mono-num text-lg font-bold text-bullion-400">0,0%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full bg-obsidian-900 hover:bg-obsidian-800 text-white font-semibold py-2.5 rounded-lg border border-obsidian-700 transition flex items-center justify-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-bullion-400"></i>
+                  <span>Efetivar Lançamento</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Histórico de Movimentações -->
+            <div class="lg:col-span-8 swiss-card overflow-hidden flex flex-col">
+              <div class="p-5 border-b border-alabaster-200 flex flex-wrap items-center justify-between gap-3 bg-alabaster-50">
+                <div>
+                  <h3 class="text-sm font-bold text-obsidian-900">Livro Razão de Transações Comerciais</h3>
+                  <p class="text-[11px] text-slate-500">Faturamento, devoluções e margem unitária por documento</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="filter-venda-cliente" onchange="renderVendasTable()" class="bg-white border border-alabaster-300 rounded-lg px-2.5 py-1.5 text-xs text-obsidian-900">
+                    <option value="all">Todas as Contas</option>
+                  </select>
+                  <select id="filter-venda-tipo" onchange="renderVendasTable()" class="bg-white border border-alabaster-300 rounded-lg px-2.5 py-1.5 text-xs text-obsidian-900">
+                    <option value="all">Todos os Tipos</option>
+                    <option value="Venda">Venda</option>
+                    <option value="Devolução">Devolução</option>
+                    <option value="Ajuste Financeiro">Ajuste Financeiro</option>
+                  </select>
+                  <select id="filter-venda-status" onchange="renderVendasTable()" class="bg-white border border-alabaster-300 rounded-lg px-2.5 py-1.5 text-xs text-obsidian-900">
+                    <option value="all">Todos os Status</option>
+                    <option value="Pago">Pago</option>
+                    <option value="Em Aberto">Em Aberto</option>
+                    <option value="Vencido">Vencido</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-alabaster-50 border-b border-alabaster-300 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Data / Documento</th>
+                      <th class="py-3 px-4">Cliente</th>
+                      <th class="py-3 px-4">Tipo</th>
+                      <th class="py-3 px-4 text-right">Valor Bruto</th>
+                      <th class="py-3 px-4 text-right">CMV + Desc.</th>
+                      <th class="py-3 px-4 text-right">Margem Op.</th>
+                      <th class="py-3 px-4 text-center">Status</th>
+                      <th class="py-3 px-4 text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vendas-table-body" class="divide-y divide-alabaster-200 text-xs">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 4: CONTROLE DE BONIFICAÇÕES                        -->
+        <!-- ========================================================= -->
+        <section id="tab-bonificacoes" class="tab-panel hidden space-y-6">
+          <!-- Alert Banner if clients exceed 8% threshold -->
+          <div id="bonif-alert-banner" class="hidden bg-obsidian-900 text-white border border-bullion-500/50 rounded-xl p-4 flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-lg bg-bullion-500/20 border border-bullion-500/40 text-bullion-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 text-xs">
+              <h4 class="font-bold text-bullion-400 uppercase tracking-wide font-mono-num text-[11px]">Alerta de Política Comercial — Teto de 8,0% Excedido</h4>
+              <p id="bonif-alert-text" class="text-slate-300 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Registro de Bonificação -->
+            <div class="lg:col-span-4 swiss-card p-5 h-fit">
+              <div class="flex items-center gap-3 mb-4 pb-3 border-b border-alabaster-200">
+                <div class="w-8 h-8 rounded-lg bg-bullion-500/15 border border-bullion-500/30 text-bullion-700 flex items-center justify-center">
+                  <i data-lucide="percent" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-obsidian-900">Conceder Bonificação / Verba</h3>
+                  <p class="text-[11px] text-slate-500">Simulador prévio de corrosão de margem</p>
+                </div>
+              </div>
+
+              <form id="form-bonificacao" onsubmit="handleSaveBonificacao(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Data *</label>
+                    <input type="date" id="bonif-data" required class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-obsidian-900 mb-1">Custo/Valor (R$) *</label>
+                    <input type="number" step="0.01" min="1" id="bonif-valor" oninput="updateBonifImpactPreview()" required placeholder="0,00" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-obsidian-900 mb-1">Conta Beneficiada *</label>
+                  <select id="bonif-cliente" onchange="updateBonifImpactPreview()" required class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-obsidian-900 mb-1">Modalidade *</label>
+                  <select id="bonif-tipo" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+                    <option value="Mercadoria Bonificada">Mercadoria Bonificada (Custo Produto)</option>
+                    <option value="Verba Cooperada">Verba Cooperada / Enxoval PDV</option>
+                    <option value="Acordo Comercial">Rebate / Acordo Comercial</option>
+                    <option value="Frete Cortesia">Subsídio Logístico / Frete CIF</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-obsidian-900 mb-1">Justificativa / Campanha *</label>
+                  <input type="text" id="bonif-motivo" required placeholder="Ex: Encarte Regional / Abertura Filial" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+                </div>
+
+                <!-- Impact Simulation Box -->
+                <div id="bonif-impact-box" class="bg-alabaster-50 border border-alabaster-300 rounded-xl p-3.5 space-y-2">
+                  <div class="font-mono-num text-[10px] font-bold text-slate-500 uppercase tracking-wider">Simulador de Impacto na Conta</div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-slate-600">Índice Bonif. Atual &rarr; Novo:</span>
+                    <span id="bonif-sim-ratio" class="font-mono-num font-bold text-obsidian-900">0,0% &rarr; 0,0%</span>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-slate-600">Margem Líquida Atual &rarr; Nova:</span>
+                    <span id="bonif-sim-margin" class="font-mono-num font-bold text-emerald-600">0,0% &rarr; 0,0%</span>
+                  </div>
+                  <div id="bonif-sim-warning" class="hidden text-[11px] font-semibold text-rose-600 pt-1.5 border-t border-alabaster-300">
+                    Atenção: Esta concessão ultrapassa o teto de 8,0% sobre o faturamento da conta.
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full bg-bullion-600 hover:bg-bullion-700 text-white font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Registrar Concessão</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Lista de Bonificações & Resumo por Cliente -->
+            <div class="lg:col-span-8 space-y-6">
+              <!-- Cards de Teto por Cliente -->
+              <div class="swiss-card p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-alabaster-200">
+                  <div>
+                    <h3 class="text-sm font-bold text-obsidian-900">Exposição de Bonificações por Conta (% s/ Faturamento)</h3>
+                    <p class="text-[11px] text-slate-500">Parâmetro de governança comercial: <strong class="font-mono-num text-obsidian-900">&le; 8,0%</strong></p>
+                  </div>
+                  <span class="font-mono-num text-[10px] font-semibold px-2.5 py-1 rounded bg-alabaster-100 text-slate-700 border border-alabaster-300">GOVERNANÇA</span>
+                </div>
+                <div id="bonif-thermometer-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Tabela de Bonificações Registradas -->
+              <div class="swiss-card overflow-hidden">
+                <div class="p-5 border-b border-alabaster-200 flex items-center justify-between bg-alabaster-50">
+                  <div>
+                    <h3 class="text-sm font-bold text-obsidian-900">Registro Analítico de Verbas & Bonificações</h3>
+                    <p class="text-[11px] text-slate-500">Auditoria de concessões comerciais</p>
+                  </div>
+                  <select id="filter-bonif-cliente" onchange="renderBonificacoesTable()" class="bg-white border border-alabaster-300 rounded-lg px-2.5 py-1.5 text-xs text-obsidian-900">
+                    <option value="all">Todas as Contas</option>
+                  </select>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-alabaster-50 border-b border-alabaster-300 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        <th class="py-3 px-4">Data</th>
+                        <th class="py-3 px-4">Cliente</th>
+                        <th class="py-3 px-4">Modalidade</th>
+                        <th class="py-3 px-4">Justificativa</th>
+                        <th class="py-3 px-4 text-right">Valor (R$)</th>
+                        <th class="py-3 px-4 text-right">Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bonificacoes-table-body" class="divide-y divide-alabaster-200 text-xs">
+                      <!-- Populated by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 5: MATRIZ DE RENTABILIDADE & DRE ANALÍTICO         -->
+        <!-- ========================================================= -->
+        <section id="tab-rentabilidade" class="tab-panel hidden space-y-6">
+          <!-- Mapa Estratégico Visual (Eixos Cruzados + Bolhas Proporcionais) -->
+          <div class="swiss-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-alabaster-200">
+              <div>
+                <h3 class="text-base font-bold text-obsidian-900">Mapa Estratégico de Portfólio (4 Quadrantes)</h3>
+                <p class="text-xs text-slate-500">Eixo Horizontal: Volume de Faturamento • Eixo Vertical: Margem Líquida Real vs. Meta • Tamanho da Bolha: Lucro Líquido (R$)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 font-mono-num text-[10px] font-semibold">
+                <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>ESTRELAS</span>
+                <span class="flex items-center gap-1.5 text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>GERADORES CAIXA</span>
+                <span class="flex items-center gap-1.5 text-bullion-700"><span class="w-2.5 h-2.5 rounded-full bg-bullion-500"></span>CONSUMIDORES MARGEM</span>
+                <span class="flex items-center gap-1.5 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>CRÍTICOS</span>
+              </div>
+            </div>
+
+            <!-- Interactive Crosshair Matrix Canvas -->
+            <div id="strategic-matrix-board" class="relative w-full h-80 bg-alabaster-50 border border-alabaster-300 rounded-xl overflow-hidden select-none">
+              <!-- Crosshair Axes -->
+              <div class="absolute inset-y-0 left-1/2 w-px bg-alabaster-400 border-dashed"></div>
+              <div class="absolute inset-x-0 top-1/2 h-px bg-alabaster-400 border-dashed"></div>
+
+              <!-- Quadrant Corner Labels -->
+              <div class="absolute top-3 left-3 font-mono-num text-[10px] font-bold uppercase tracking-wider text-sky-800 bg-sky-100/80 px-2 py-0.5 rounded">
+                II. Geradores de Caixa (Alta Margem / Menor Volume)
+              </div>
+              <div class="absolute top-3 right-3 font-mono-num text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded">
+                I. Estrelas (Alto Volume / Alta Margem)
+              </div>
+              <div class="absolute bottom-3 left-3 font-mono-num text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-100/80 px-2 py-0.5 rounded">
+                IV. Críticos / Deficitários (Baixo Volume / Baixa Margem)
+              </div>
+              <div class="absolute bottom-3 right-3 font-mono-num text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded">
+                III. Consumidores de Margem (Alto Volume / Margem Corroída)
+              </div>
+
+              <!-- Bubbles Container injected by JS -->
+              <div id="matrix-bubbles-layer" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <!-- Resumo Numérico dos 4 Quadrantes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="swiss-card p-4 border-t-2 border-t-emerald-500">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-emerald-700">01 // Estrelas</span>
+                <span id="quad-estrelas-count" class="font-mono-num text-lg font-bold text-obsidian-900">0</span>
+              </div>
+              <div id="quad-estrelas-list" class="space-y-1.5 text-xs max-h-32 overflow-y-auto"></div>
+            </div>
+
+            <div class="swiss-card p-4 border-t-2 border-t-sky-500">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-sky-700">02 // Geradores de Caixa</span>
+                <span id="quad-geradores-count" class="font-mono-num text-lg font-bold text-obsidian-900">0</span>
+              </div>
+              <div id="quad-geradores-list" class="space-y-1.5 text-xs max-h-32 overflow-y-auto"></div>
+            </div>
+
+            <div class="swiss-card p-4 border-t-2 border-t-bullion-500">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-bullion-700">03 // Consumidores Margem</span>
+                <span id="quad-consumidores-count" class="font-mono-num text-lg font-bold text-obsidian-900">0</span>
+              </div>
+              <div id="quad-consumidores-list" class="space-y-1.5 text-xs max-h-32 overflow-y-auto"></div>
+            </div>
+
+            <div class="swiss-card p-4 border-t-2 border-t-rose-600">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-rose-700">04 // Críticos</span>
+                <span id="quad-criticos-count" class="font-mono-num text-lg font-bold text-obsidian-900">0</span>
+              </div>
+              <div id="quad-criticos-list" class="space-y-1.5 text-xs max-h-32 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- DRE Analítico por Cliente -->
+          <div class="swiss-card overflow-hidden">
+            <div class="p-5 border-b border-alabaster-200 flex flex-wrap items-center justify-between gap-3 bg-alabaster-50">
+              <div>
+                <h3 class="text-sm font-bold text-obsidian-900">DRE Analítico de Contribuição por Conta</h3>
+                <p class="text-[11px] text-slate-500">Receita Bruta &rarr; Deduções/Impostos (12%) &rarr; CMV &rarr; Bonificações &rarr; Margem Real vs. Meta</p>
+              </div>
+              <select id="filter-dre-quadrante" onchange="renderRentabilidadeTable()" class="bg-white border border-alabaster-300 rounded-lg px-3 py-1.5 text-xs text-obsidian-900 font-medium">
+                <option value="all">Todos os Quadrantes</option>
+                <option value="Estrela">1. Estrelas</option>
+                <option value="Gerador de Caixa">2. Geradores de Caixa</option>
+                <option value="Consumidor de Margem">3. Consumidores de Margem</option>
+                <option value="Crítico">4. Críticos / Deficitários</option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-alabaster-50 border-b border-alabaster-300 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Cliente</th>
+                    <th class="py-3.5 px-3 text-right">Receita Bruta</th>
+                    <th class="py-3.5 px-3 text-right">(-) Imp/Desc</th>
+                    <th class="py-3.5 px-3 text-right">(-) CMV</th>
+                    <th class="py-3.5 px-3 text-right">(-) Bonif.</th>
+                    <th class="py-3.5 px-3 text-right">(=) Margem R$</th>
+                    <th class="py-3.5 px-3 text-right">Margem %</th>
+                    <th class="py-3.5 px-3 text-right">Meta %</th>
+                    <th class="py-3.5 px-3 text-right">Gap (p.p.)</th>
+                    <th class="py-3.5 px-4 text-center">Quadrante</th>
+                  </tr>
+                </thead>
+                <tbody id="dre-table-body" class="divide-y divide-alabaster-200 text-xs">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 6: DOSSIÊ INDIVIDUAL 360° (COMITÊ EXECUTIVO)       -->
+        <!-- ========================================================= -->
+        <section id="tab-relatorio" class="tab-panel hidden space-y-6">
+          <!-- Selector & Print Bar -->
+          <div class="no-print swiss-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+              <label class="font-mono-num text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Conta Auditada:</label>
+              <select id="relatorio-cliente-select" onchange="renderFicha360()" class="bg-alabaster-50 border border-alabaster-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-obsidian-900 focus:outline-none focus:border-obsidian-900 max-w-md w-full">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg border border-obsidian-700 transition">
+              <i data-lucide="printer" class="w-4 h-4 text-bullion-400"></i>
+              <span>Imprimir Dossiê / Salvar PDF</span>
+            </button>
+          </div>
+
+          <!-- Printable Dossier Container -->
+          <div id="ficha-360-container" class="space-y-6">
+            <!-- Print Only Header -->
+            <div class="hidden print:flex items-center justify-between border-b-2 border-obsidian-900 pb-4 mb-4">
+              <div>
+                <span class="font-mono-num text-[10px] font-bold uppercase tracking-widest text-bullion-700">FINCORE B2B // COMMERCIAL & CREDIT COMMITTEE</span>
+                <h1 class="text-2xl font-bold text-obsidian-900 mt-0.5">Dossiê Executivo de Conta</h1>
+              </div>
+              <div class="text-right font-mono-num text-xs text-slate-600">
+                <p id="print-date-label"></p>
+                <p>CLASSIFICAÇÃO: CONFIDENCIAL</p>
+              </div>
+            </div>
+
+            <!-- Client Profile & Credit/Commercial Rating Stamp -->
+            <div class="swiss-card p-6 print-break-inside">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-alabaster-200">
+                <div class="flex items-start gap-4">
+                  <!-- Institutional Rating Stamp (AAA, A, B, C/RISCO) -->
+                  <div id="ficha-rating-stamp" class="w-16 h-16 rounded-xl bg-obsidian-900 text-bullion-400 border-2 border-bullion-500/50 flex flex-col items-center justify-center shrink-0">
+                    <span class="font-mono-num text-[9px] uppercase tracking-widest text-slate-400">RATING</span>
+                    <span id="ficha-rating-grade" class="font-mono-num text-xl font-extrabold leading-none mt-0.5">AAA</span>
+                  </div>
+
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-1">
+                      <h2 id="ficha-nome" class="text-xl font-bold text-obsidian-900">—</h2>
+                      <span id="ficha-saude-badge">—</span>
+                      <span id="ficha-quadrante-badge" class="font-mono-num px-2.5 py-0.5 rounded text-[11px] font-semibold bg-alabaster-100 text-obsidian-900 border border-alabaster-300">—</span>
+                    </div>
+                    <p id="ficha-razao-cnpj" class="font-mono-num text-xs text-slate-500">—</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                  <div class="bg-alabaster-50 px-3.5 py-2.5 rounded-lg border border-alabaster-200">
+                    <span class="text-slate-400 block text-[10px] uppercase font-mono-num">Executivo</span>
+                    <span id="ficha-vendedor" class="font-bold text-obsidian-900 mt-0.5 block">—</span>
+                  </div>
+                  <div class="bg-alabaster-50 px-3.5 py-2.5 rounded-lg border border-alabaster-200">
+                    <span class="text-slate-400 block text-[10px] uppercase font-mono-num">Prazo Pagto</span>
+                    <span id="ficha-pagamento" class="font-mono-num font-bold text-obsidian-900 mt-0.5 block">—</span>
+                  </div>
+                  <div class="bg-alabaster-50 px-3.5 py-2.5 rounded-lg border border-alabaster-200">
+                    <span class="text-slate-400 block text-[10px] uppercase font-mono-num">Limite Crédito</span>
+                    <span id="ficha-limite" class="font-mono-num font-bold text-obsidian-900 mt-0.5 block">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Executive Committee Diagnosis -->
+              <div id="ficha-diagnostico-box" class="mt-5 p-4 rounded-xl border flex items-start gap-3.5">
+                <i id="ficha-diag-icon" data-lucide="file-badge-2" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <div class="text-xs">
+                  <h4 id="ficha-diag-titulo" class="font-bold uppercase tracking-wide font-mono-num text-[11px] mb-1">Parecer do Comitê Comercial & Financeiro</h4>
+                  <p id="ficha-diag-texto" class="leading-relaxed">—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Individual Financial KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 print-break-inside">
+              <div class="swiss-card p-4">
+                <span class="font-mono-num text-[10px] font-semibold uppercase text-slate-400">Faturamento Bruto</span>
+                <div id="ficha-kpi-bruto" class="font-mono-num text-lg font-bold text-obsidian-900 mt-1">R$ 0,00</div>
+              </div>
+              <div class="swiss-card p-4">
+                <span class="font-mono-num text-[10px] font-semibold uppercase text-slate-400">CMV + Deduções</span>
+                <div id="ficha-kpi-custos" class="font-mono-num text-lg font-bold text-slate-700 mt-1">R$ 0,00</div>
+              </div>
+              <div class="swiss-card p-4">
+                <span class="font-mono-num text-[10px] font-semibold uppercase text-slate-400">Bonificações (% Rec.)</span>
+                <div id="ficha-kpi-bonif" class="font-mono-num text-lg font-bold text-bullion-600 mt-1">R$ 0,00</div>
+              </div>
+              <div class="swiss-card p-4">
+                <span class="font-mono-num text-[10px] font-semibold uppercase text-slate-400">Margem Líquida Real</span>
+                <div id="ficha-kpi-margem" class="font-mono-num text-lg font-bold text-emerald-600 mt-1">R$ 0,00</div>
+              </div>
+              <div class="swiss-card p-4 col-span-2 lg:col-span-1">
+                <span class="font-mono-num text-[10px] font-semibold uppercase text-slate-400">Realizado vs. Meta</span>
+                <div id="ficha-kpi-meta" class="font-mono-num text-lg font-bold text-obsidian-900 mt-1">0,0% / 0,0%</div>
+              </div>
+            </div>
+
+            <!-- Chart & Chronological Ledger -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 swiss-card p-5 print-break-inside">
+                <h3 class="text-sm font-bold text-obsidian-900 mb-0.5">Compras Brutas vs. Bonificações</h3>
+                <p class="text-[11px] text-slate-500 mb-4">Histórico mensal da conta</p>
+                <div class="relative h-64 w-full">
+                  <canvas id="chart-ficha-cliente"></canvas>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 swiss-card overflow-hidden">
+                <div class="p-5 border-b border-alabaster-200 bg-alabaster-50">
+                  <h3 class="text-sm font-bold text-obsidian-900">Extrato Cronológico de Eventos</h3>
+                  <p class="text-[11px] text-slate-500">Operações comerciais e concessões de bonificação</p>
+                </div>
+                <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-alabaster-50 border-b border-alabaster-300 font-mono-num text-[10px] font-semibold uppercase text-slate-500">
+                        <th class="py-2.5 px-4">Data</th>
+                        <th class="py-2.5 px-4">Natureza</th>
+                        <th class="py-2.5 px-4">Histórico / Motivo</th>
+                        <th class="py-2.5 px-4 text-right">Valor</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ficha-extrato-body" class="divide-y divide-alabaster-200 text-xs">
+                      <!-- Populated by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CADASTRO / EDIÇÃO DE CLIENTE                       -->
+  <!-- ========================================================= -->
+  <div id="modal-cliente" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-alabaster-300 shadow-2xl w-full max-w-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="px-6 py-4 bg-obsidian-900 text-white flex items-center justify-between border-b border-[#1E2430]">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="building-2" class="w-5 h-5 text-bullion-400"></i>
+          <h3 id="modal-cliente-title" class="text-base font-bold">Cadastrar Nova Conta</h3>
+        </div>
+        <button onclick="closeClienteModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-cliente" onsubmit="handleSaveCliente(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="cliente-id" />
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Nome Fantasia *</label>
+            <input type="text" id="cliente-fantasia" required placeholder="Ex: Supermercados Horizonte" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Razão Social *</label>
+            <input type="text" id="cliente-razao" required placeholder="Ex: Horizonte Comércio de Alimentos Ltda" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">CNPJ *</label>
+            <input type="text" id="cliente-cnpj" required placeholder="00.000.000/0001-00" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Segmento *</label>
+            <select id="cliente-segmento" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+              <option value="Varejo Alimentar">Varejo Alimentar</option>
+              <option value="Atacado & Distribuição">Atacado & Distribuição</option>
+              <option value="Indústria & Manufatura">Indústria & Manufatura</option>
+              <option value="Food Service & Redes">Food Service & Redes</option>
+              <option value="Farma & Saúde">Farma & Saúde</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Cidade / UF *</label>
+            <input type="text" id="cliente-cidade" required placeholder="Ex: Vitória / ES" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Executivo de Contas *</label>
+            <input type="text" id="cliente-vendedor" required placeholder="Ex: Ricardo Almeida" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Condição de Pagamento *</label>
+            <select id="cliente-pagamento" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 focus:outline-none focus:border-obsidian-900">
+              <option value="À Vista / PIX">À Vista / PIX</option>
+              <option value="28 Dias Boleto">28 Dias Boleto</option>
+              <option value="28/42/56 Dias">28/42/56 Dias</option>
+              <option value="30/60 Dias">30/60 Dias</option>
+              <option value="14 Dias">14 Dias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Limite de Crédito (R$) *</label>
+            <input type="number" step="100" min="0" id="cliente-limite" required value="150000" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian-900 mb-1">Meta de Margem Líquida (%) *</label>
+            <input type="number" step="0.5" min="1" max="80" id="cliente-meta-margem" required value="18" class="w-full bg-alabaster-50 border border-alabaster-300 rounded-lg px-3 py-2 font-mono-num focus:outline-none focus:border-obsidian-900" />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-alabaster-200 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeClienteModal()" class="px-4 py-2 rounded-lg border border-alabaster-300 text-slate-600 hover:bg-alabaster-50 font-medium">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-obsidian-900 hover:bg-obsidian-800 text-white font-semibold">Salvar Conta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SUBSTITUI CONFIRM())    -->
+  <!-- ========================================================= -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-alabaster-300 shadow-2xl w-full max-w-md p-6 animate-[fadeIn_0.15s_ease-out]">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="text-base font-bold text-obsidian-900">Confirmar Ação</h4>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed">Tem certeza que deseja continuar?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2.5 text-xs">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg border border-alabaster-300 text-slate-600 hover:bg-alabaster-50 font-medium">Cancelar</button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * FINCORE B2B - COMMERCIAL & FINANCIAL INTELLIGENCE TERMINAL
+     * Arquitetura reativa em localStorage com motor analítico em tempo real.
+     */
+
+    const STORAGE_KEY = 'fincore_b2b_terminal_v2';
+    const TAX_RATE = 0.12; // Alíquota média estimada de impostos/deduções (12%)
+    const BONIF_HEALTHY_LIMIT = 8.0; // Teto saudável de bonificação sobre faturamento (8%)
+
+    let appState = {
+      clientes: [],
+      vendas: [],
+      bonificacoes: []
+    };
+
+    let activeTab = 'dashboard';
+    let globalPeriod = 'all';
+    let globalSearchTerm = '';
+
+    let chartEvolucaoInstance = null;
+    let chartDispersaoInstance = null;
+    let chartFichaInstance = null;
+
+    // =========================================================
+    // 1. BASE DEMONSTRATIVA REALISTA (CARTEIRA B2B BRASILEIRA)
+    // =========================================================
+    function getDefaultDemoData() {
+      return {
+        clientes: [
+          {
+            id: 'cli-1',
+            fantasia: 'Rede SuperMais Atacarejo',
+            razao: 'SuperMais Comércio Atacadista S.A.',
+            cnpj: '14.892.310/0001-45',
+            segmento: 'Varejo Alimentar',
+            cidade: 'Serra / ES',
+            vendedor: 'Ricardo Almeida',
+            limite: 450000,
+            metaMargem: 18.0,
+            pagamento: '28/42/56 Dias'
+          },
+          {
+            id: 'cli-2',
+            fantasia: 'Distribuidora Vale Verde',
+            razao: 'Vale Verde Logística e Distribuição Ltda',
+            cnpj: '27.410.889/0001-12',
+            segmento: 'Atacado & Distribuição',
+            cidade: 'Belo Horizonte / MG',
+            vendedor: 'Camila Vasconcelos',
+            limite: 380000,
+            metaMargem: 16.0,
+            pagamento: '28 Dias Boleto'
+          },
+          {
+            id: 'cli-3',
+            fantasia: 'Grupo Gourmet Food Service',
+            razao: 'Gourmet Restaurantes e Cozinhas Industriais Ltda',
+            cnpj: '33.120.554/0001-88',
+            segmento: 'Food Service & Redes',
+            cidade: 'São Paulo / SP',
+            vendedor: 'Ricardo Almeida',
+            limite: 300000,
+            metaMargem: 22.0,
+            pagamento: '14 Dias'
+          },
+          {
+            id: 'cli-4',
+            fantasia: 'Indústria Metalúrgica Apex',
+            razao: 'Apex Componentes Industriais S.A.',
+            cnpj: '09.774.221/0001-03',
+            segmento: 'Indústria & Manufatura',
+            cidade: 'Joinville / SC',
+            vendedor: 'Fernando Costa',
+            limite: 500000,
+            metaMargem: 20.0,
+            pagamento: '30/60 Dias'
+          },
+          {
+            id: 'cli-5',
+            fantasia: 'FarmaVida Redes Associadas',
+            razao: 'FarmaVida Comércio Farmacêutico Ltda',
+            cnpj: '41.556.902/0001-70',
+            segmento: 'Farma & Saúde',
+            cidade: 'Rio de Janeiro / RJ',
+            vendedor: 'Camila Vasconcelos',
+            limite: 250000,
+            metaMargem: 21.0,
+            pagamento: '28 Dias Boleto'
+          },
+          {
+            id: 'cli-6',
+            fantasia: 'Mercadinhos Express Sul',
+            razao: 'Express Varejo Alimentar Ltda',
+            cnpj: '52.309.118/0001-29',
+            segmento: 'Varejo Alimentar',
+            cidade: 'Curitiba / PR',
+            vendedor: 'Fernando Costa',
+            limite: 120000,
+            metaMargem: 19.0,
+            pagamento: 'À Vista / PIX'
+          },
+          {
+            id: 'cli-7',
+            fantasia: 'MegaMix Hipermercados',
+            razao: 'MegaMix Varejo e Participações S.A.',
+            cnpj: '18.665.430/0001-91',
+            segmento: 'Varejo Alimentar',
+            cidade: 'Vitória / ES',
+            vendedor: 'Ricardo Almeida',
+            limite: 600000,
+            metaMargem: 17.5,
+            pagamento: '28/42/56 Dias'
+          },
+          {
+            id: 'cli-8',
+            fantasia: 'Empório Natural & Orgânicos',
+            razao: 'Empório Verde Produtos Naturais Ltda',
+            cnpj: '61.204.778/0001-54',
+            segmento: 'Food Service & Redes',
+            cidade: 'Campinas / SP',
+            vendedor: 'Camila Vasconcelos',
+            limite: 95000,
+            metaMargem: 24.0,
+            pagamento: '14 Dias'
+          }
+        ],
+        vendas: [
+          { id: 'v-101', data: '2026-01-15', clienteId: 'cli-1', tipo: 'Venda', bruto: 145000, cmv: 92000, desconto: 3000, status: 'Pago', obs: 'NF 1024 - Abastecimento Jan' },
+          { id: 'v-102', data: '2026-03-10', clienteId: 'cli-1', tipo: 'Venda', bruto: 168000, cmv: 105000, desconto: 4200, status: 'Pago', obs: 'NF 1189 - Campanha Páscoa' },
+          { id: 'v-103', data: '2026-06-18', clienteId: 'cli-1', tipo: 'Venda', bruto: 182000, cmv: 114000, desconto: 3500, status: 'Pago', obs: 'NF 1402 - Mix Inverno' },
+          { id: 'v-104', data: '2026-09-22', clienteId: 'cli-1', tipo: 'Venda', bruto: 195000, cmv: 121000, desconto: 4000, status: 'Em Aberto', obs: 'NF 1788 - Reposição Q3' },
+          { id: 'v-105', data: '2026-11-12', clienteId: 'cli-1', tipo: 'Venda', bruto: 210000, cmv: 130000, desconto: 5000, status: 'Em Aberto', obs: 'NF 2015 - Pedido Natal' },
+
+          { id: 'v-201', data: '2026-02-08', clienteId: 'cli-2', tipo: 'Venda', bruto: 160000, cmv: 112000, desconto: 9500, status: 'Pago', obs: 'NF 1090 - Contrato Atacado' },
+          { id: 'v-202', data: '2026-05-14', clienteId: 'cli-2', tipo: 'Venda', bruto: 175000, cmv: 123000, desconto: 11000, status: 'Pago', obs: 'NF 1311 - Pedido Trimestral' },
+          { id: 'v-203', data: '2026-08-19', clienteId: 'cli-2', tipo: 'Venda', bruto: 190000, cmv: 135000, desconto: 12500, status: 'Vencido', obs: 'NF 1620 - Carga Fechada' },
+          { id: 'v-204', data: '2026-11-05', clienteId: 'cli-2', tipo: 'Venda', bruto: 185000, cmv: 131000, desconto: 11500, status: 'Em Aberto', obs: 'NF 1980 - Black Friday' },
+
+          { id: 'v-301', data: '2026-01-22', clienteId: 'cli-3', tipo: 'Venda', bruto: 110000, cmv: 64000, desconto: 1500, status: 'Pago', obs: 'NF 1044 - Linha Premium' },
+          { id: 'v-302', data: '2026-04-19', clienteId: 'cli-3', tipo: 'Venda', bruto: 128000, cmv: 74000, desconto: 2000, status: 'Pago', obs: 'NF 1255 - Expansão Lojas' },
+          { id: 'v-303', data: '2026-07-25', clienteId: 'cli-3', tipo: 'Venda', bruto: 135000, cmv: 78000, desconto: 1800, status: 'Pago', obs: 'NF 1510 - Contrato Semestral' },
+          { id: 'v-304', data: '2026-10-28', clienteId: 'cli-3', tipo: 'Venda', bruto: 152000, cmv: 87000, desconto: 2200, status: 'Pago', obs: 'NF 1902 - Eventos Fim de Ano' },
+
+          { id: 'v-401', data: '2026-02-17', clienteId: 'cli-4', tipo: 'Venda', bruto: 190000, cmv: 118000, desconto: 2000, status: 'Pago', obs: 'NF 1112 - Lote Técnico A' },
+          { id: 'v-402', data: '2026-06-05', clienteId: 'cli-4', tipo: 'Venda', bruto: 215000, cmv: 133000, desconto: 3000, status: 'Pago', obs: 'NF 1380 - Lote Técnico B' },
+          { id: 'v-403', data: '2026-11-19', clienteId: 'cli-4', tipo: 'Venda', bruto: 240000, cmv: 148000, desconto: 4000, status: 'Em Aberto', obs: 'NF 1845 - Fornecimento Q4' },
+
+          { id: 'v-501', data: '2026-03-04', clienteId: 'cli-5', tipo: 'Venda', bruto: 78000, cmv: 44000, desconto: 800, status: 'Pago', obs: 'NF 1165 - Mix Dermocosméticos' },
+          { id: 'v-502', data: '2026-07-11', clienteId: 'cli-5', tipo: 'Venda', bruto: 89000, cmv: 50000, desconto: 1000, status: 'Pago', obs: 'NF 1477 - Reposição Rede' },
+          { id: 'v-503', data: '2026-11-18', clienteId: 'cli-5', tipo: 'Venda', bruto: 96000, cmv: 54000, desconto: 1200, status: 'Pago', obs: 'NF 2040 - Campanha Verão' },
+
+          { id: 'v-601', data: '2026-02-25', clienteId: 'cli-6', tipo: 'Venda', bruto: 42000, cmv: 31000, desconto: 3500, status: 'Pago', obs: 'NF 1130 - Pedido Inicial' },
+          { id: 'v-602', data: '2026-05-20', clienteId: 'cli-6', tipo: 'Devolução', bruto: 12000, cmv: 8500, desconto: 0, status: 'Pago', obs: 'NFD 0089 - Avaria Transporte' },
+          { id: 'v-603', data: '2026-11-09', clienteId: 'cli-6', tipo: 'Venda', bruto: 48000, cmv: 36000, desconto: 4200, status: 'Vencido', obs: 'NF 1705 - Reposição' },
+
+          { id: 'v-701', data: '2026-01-29', clienteId: 'cli-7', tipo: 'Venda', bruto: 210000, cmv: 144000, desconto: 12000, status: 'Pago', obs: 'NF 1060 - Contrato Anual' },
+          { id: 'v-702', data: '2026-05-28', clienteId: 'cli-7', tipo: 'Venda', bruto: 225000, cmv: 155000, desconto: 14000, status: 'Pago', obs: 'NF 1350 - Tablóide Ofertas' },
+          { id: 'v-703', data: '2026-11-15', clienteId: 'cli-7', tipo: 'Venda', bruto: 235000, cmv: 162000, desconto: 15000, status: 'Em Aberto', obs: 'NF 1740 - Aniversário MegaMix' },
+
+          { id: 'v-801', data: '2026-04-06', clienteId: 'cli-8', tipo: 'Venda', bruto: 54000, cmv: 29000, desconto: 500, status: 'Pago', obs: 'NF 1220 - Linha Orgânica' },
+          { id: 'v-802', data: '2026-08-12', clienteId: 'cli-8', tipo: 'Venda', bruto: 62000, cmv: 33000, desconto: 600, status: 'Pago', obs: 'NF 1595 - Novos SKUs' },
+          { id: 'v-803', data: '2026-11-24', clienteId: 'cli-8', tipo: 'Venda', bruto: 71000, cmv: 37500, desconto: 700, status: 'Em Aberto', obs: 'NF 2078 - Cestas Natalinas' }
+        ],
+        bonificacoes: [
+          { id: 'b-1', data: '2026-03-12', clienteId: 'cli-1', tipo: 'Mercadoria Bonificada', valor: 14000, motivo: 'Ação Ponta de Gôndola Páscoa' },
+          { id: 'b-2', data: '2026-11-14', clienteId: 'cli-1', tipo: 'Verba Cooperada', valor: 16500, motivo: 'Encarte Regional Q4' },
+
+          { id: 'b-3', data: '2026-02-10', clienteId: 'cli-2', tipo: 'Mercadoria Bonificada', valor: 26000, motivo: 'Bonificação 10+2 Escalonada' },
+          { id: 'b-4', data: '2026-05-16', clienteId: 'cli-2', tipo: 'Acordo Comercial', valor: 28000, motivo: 'Rebate Trimestral Negociado' },
+          { id: 'b-5', data: '2026-11-08', clienteId: 'cli-2', tipo: 'Frete Cortesia', valor: 29500, motivo: 'Subsídio Logístico Interior MG' },
+
+          { id: 'b-6', data: '2026-04-20', clienteId: 'cli-3', tipo: 'Mercadoria Bonificada', valor: 12500, motivo: 'Degustação Novas Unidades' },
+          { id: 'b-7', data: '2026-06-08', clienteId: 'cli-4', tipo: 'Frete Cortesia', valor: 11500, motivo: 'Entrega CIF Lote Especial' },
+          { id: 'b-8', data: '2026-07-15', clienteId: 'cli-5', tipo: 'Verba Cooperada', valor: 7800, motivo: 'Material PDV Farmácias' },
+
+          { id: 'b-9', data: '2026-03-01', clienteId: 'cli-6', tipo: 'Mercadoria Bonificada', valor: 6500, motivo: 'Enxoval Abertura 2 Lojas' },
+          { id: 'b-10', data: '2026-11-12', clienteId: 'cli-6', tipo: 'Acordo Comercial', valor: 5800, motivo: 'Compensação Giro Baixo' },
+
+          { id: 'b-11', data: '2026-02-02', clienteId: 'cli-7', tipo: 'Verba Cooperada', valor: 24000, motivo: 'Contrato Enxoval Redes' },
+          { id: 'b-12', data: '2026-06-01', clienteId: 'cli-7', tipo: 'Mercadoria Bonificada', valor: 23500, motivo: 'Campanha Encarte Nacional' },
+          { id: 'b-13', data: '2026-11-18', clienteId: 'cli-7', tipo: 'Acordo Comercial', valor: 25000, motivo: 'Verba Aniversário MegaMix' },
+
+          { id: 'b-14', data: '2026-08-15', clienteId: 'cli-8', tipo: 'Mercadoria Bonificada', valor: 3900, motivo: 'Amostras Lançamento Orgânico' }
+        ]
+      };
+    }
+
+    // =========================================================
+    // 2. PERSISTÊNCIA E INICIALIZAÇÃO
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.clientes)) {
+            appState = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+      appState = getDefaultDemoData();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal(
+        'Restaurar Base Demonstrativa',
+        'Os dados atuais serão substituídos pela carteira B2B de demonstração. Deseja prosseguir?',
+        () => {
+          appState = getDefaultDemoData();
+          saveState();
+          refreshAllViews();
+          showToast('Base demonstrativa restaurada com sucesso.', 'success');
+        }
+      );
+    }
+
+    // =========================================================
+    // 3. MOTOR DE CÁLCULO FINANCEIRO & INTELIGÊNCIA DE NEGÓCIOS
+    // =========================================================
+    function isDateInPeriod(dateStr, period) {
+      if (!dateStr || period === 'all') return true;
+      const month = parseInt(dateStr.split('-')[1], 10);
+      if (period === 'month') return month >= 11; // Nov/Dez 2026
+      if (period === '2026-Q1') return month >= 1 && month <= 3;
+      if (period === '2026-Q2') return month >= 4 && month <= 6;
+      if (period === '2026-Q3') return month >= 7 && month <= 9;
+      if (period === '2026-Q4') return month >= 10 && month <= 12;
+      return true;
+    }
+
+    function getFilteredTransactions() {
+      const vendas = appState.vendas.filter(v => isDateInPeriod(v.data, globalPeriod));
+      const bonificacoes = appState.bonificacoes.filter(b => isDateInPeriod(b.data, globalPeriod));
+      return { vendas, bonificacoes };
+    }
+
+    function computeAnalytics() {
+      const { vendas, bonificacoes } = getFilteredTransactions();
+
+      const clientMetrics = appState.clientes.map(cli => {
+        const cliVendas = vendas.filter(v => v.clienteId === cli.id);
+        const cliBonifs = bonificacoes.filter(b => b.clienteId === cli.id);
+
+        let receitaBruta = 0;
+        let descontos = 0;
+        let cmv = 0;
+
+        cliVendas.forEach(v => {
+          const factor = v.tipo === 'Devolução' ? -1 : 1;
+          receitaBruta += (Number(v.bruto) || 0) * factor;
+          descontos += (Number(v.desconto) || 0) * factor;
+          cmv += (Number(v.cmv) || 0) * factor;
+        });
+
+        const receitaPosDesconto = receitaBruta - descontos;
+        const impostos = Math.max(0, receitaPosDesconto * TAX_RATE);
+        const receitaLiquida = receitaPosDesconto - impostos;
+        const totalBonificacoes = cliBonifs.reduce((acc, b) => acc + (Number(b.valor) || 0), 0);
+
+        const margemLiquidaRs = receitaLiquida - cmv - totalBonificacoes;
+        const margemLiquidaPct = receitaBruta > 0 ? (margemLiquidaRs / receitaBruta) * 100 : 0;
+        const bonifPct = receitaBruta > 0 ? (totalBonificacoes / receitaBruta) * 100 : 0;
+        const gapMeta = margemLiquidaPct - Number(cli.metaMargem);
+
+        // Classificação de Saúde & Rating de Comitê
+        let saude = 'Saudável';
+        let rating = 'AAA';
+        if (receitaBruta <= 0 && totalBonificacoes === 0) {
+          saude = 'Saudável';
+          rating = 'B';
+        } else if (margemLiquidaPct < 0 || gapMeta < -4 || bonifPct > 10) {
+          saude = 'Crítico';
+          rating = 'C / RISCO';
+        } else if (gapMeta < 0 || bonifPct > BONIF_HEALTHY_LIMIT) {
+          saude = 'Atenção';
+          rating = 'B';
+        } else if (gapMeta >= 2.5 && bonifPct <= 4.0) {
+          saude = 'Saudável';
+          rating = 'AAA';
+        } else {
+          saude = 'Saudável';
+          rating = 'A';
+        }
+
+        return {
+          ...cli,
+          receitaBruta,
+          descontos,
+          impostos,
+          receitaLiquida,
+          cmv,
+          totalBonificacoes,
+          bonifPct,
+          margemLiquidaRs,
+          margemLiquidaPct,
+          gapMeta,
+          saude,
+          rating,
+          qtdVendas: cliVendas.length,
+          qtdBonifs: cliBonifs.length
+        };
+      });
+
+      const activeClients = clientMetrics.filter(c => c.receitaBruta > 0);
+      const avgReceita = activeClients.length > 0
+        ? activeClients.reduce((acc, c) => acc + c.receitaBruta, 0) / activeClients.length
+        : 100000;
+
+      clientMetrics.forEach(c => {
+        const isHighRevenue = c.receitaBruta >= avgReceita;
+        const isHealthyMargin = c.margemLiquidaPct >= Number(c.metaMargem) && c.bonifPct <= BONIF_HEALTHY_LIMIT;
+
+        if (isHighRevenue && isHealthyMargin) {
+          c.quadrante = 'Estrela';
+        } else if (!isHighRevenue && isHealthyMargin) {
+          c.quadrante = 'Gerador de Caixa';
+        } else if (isHighRevenue && !isHealthyMargin) {
+          c.quadrante = 'Consumidor de Margem';
+        } else {
+          c.quadrante = 'Crítico';
+        }
+      });
+
+      const totals = clientMetrics.reduce((acc, c) => {
+        acc.receitaBruta += c.receitaBruta;
+        acc.receitaLiquida += c.receitaLiquida;
+        acc.cmv += c.cmv;
+        acc.bonificacoes += c.totalBonificacoes;
+        acc.margemRs += c.margemLiquidaRs;
+        if (c.saude === 'Crítico' || c.saude === 'Atenção') acc.riscoCount += 1;
+        return acc;
+      }, {
+        receitaBruta: 0,
+        receitaLiquida: 0,
+        cmv: 0,
+        bonificacoes: 0,
+        margemRs: 0,
+        riscoCount: 0
+      });
+
+      totals.cmvPct = totals.receitaBruta > 0 ? (totals.cmv / totals.receitaBruta) * 100 : 0;
+      totals.bonifPct = totals.receitaBruta > 0 ? (totals.bonificacoes / totals.receitaBruta) * 100 : 0;
+      totals.margemPct = totals.receitaBruta > 0 ? (totals.margemRs / totals.receitaBruta) * 100 : 0;
+      totals.ticketMedioConta = activeClients.length > 0 ? totals.receitaBruta / activeClients.length : 0;
+
+      return { clientMetrics, totals, avgReceita, vendas, bonificacoes };
+    }
+
+    // =========================================================
+    // 4. FORMATADORES UTILITÁRIOS
+    // =========================================================
+    function formatBRL(value) {
+      return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      }).format(value || 0);
+    }
+
+    function formatPct(value) {
+      return `${(value || 0).toFixed(1).replace('.', ',')}%`;
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '—';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getSaudeBadgeHTML(saude) {
+      if (saude === 'Saudável') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded font-mono-num text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>SAUDÁVEL</span>`;
+      }
+      if (saude === 'Atenção') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded font-mono-num text-[10px] font-bold uppercase bg-amber-50 text-bullion-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-bullion-500"></span>ATENÇÃO</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded font-mono-num text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>CRÍTICO</span>`;
+    }
+
+    // =========================================================
+    // 5. NAVEGAÇÃO & CONTROLES GLOBAIS
+    // =========================================================
+    const tabMetadata = {
+      dashboard: {
+        title: 'Visão Executiva',
+        subtitle: 'Monitoramento institucional de receita líquida, erosão por bonificações e margem real'
+      },
+      clientes: {
+        title: 'Carteira de Clientes',
+        subtitle: 'Gestão cadastral, decomposição estrutural de margem e limites de crédito'
+      },
+      vendas: {
+        title: 'Vendas & Movimentações',
+        subtitle: 'Livro razão comercial com simulação instantânea de margem de contribuição'
+      },
+      bonificacoes: {
+        title: 'Bonificações & Verbas',
+        subtitle: 'Governança de verbas cooperadas, mercadorias bonificadas e teto de 8,0%'
+      },
+      rentabilidade: {
+        title: 'Matriz de Rentabilidade',
+        subtitle: 'Mapa estratégico de 4 quadrantes e DRE analítico de contribuição por conta'
+      },
+      relatorio: {
+        title: 'Dossiê Individual 360°',
+        subtitle: 'Relatório executivo de comitê de crédito e performance comercial por conta'
+      }
+    };
+
+    const periodLabels = {
+      'all': 'YTD 2026',
+      'month': 'MÊS ATUAL',
+      '2026-Q1': 'Q1 2026',
+      '2026-Q2': 'Q2 2026',
+      '2026-Q3': 'Q3 2026',
+      '2026-Q4': 'Q4 2026'
+    };
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const icon = btn.querySelector('i');
+        if (btn.dataset.nav === tabId) {
+          btn.classList.add('bg-obsidian-800', 'text-white', 'border-bullion-500/40');
+          btn.classList.remove('text-slate-400', 'hover:bg-obsidian-850', 'hover:text-slate-100', 'border-transparent');
+          if (icon) icon.classList.add('text-bullion-400');
+        } else {
+          btn.classList.remove('bg-obsidian-800', 'text-white', 'border-bullion-500/40');
+          btn.classList.add('text-slate-400', 'hover:bg-obsidian-850', 'hover:text-slate-100', 'border-transparent');
+          if (icon) icon.classList.remove('text-bullion-400');
+        }
+      });
+
+      if (tabMetadata[tabId]) {
+        document.getElementById('page-title').textContent = tabMetadata[tabId].title;
+        document.getElementById('page-subtitle').textContent = tabMetadata[tabId].subtitle;
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      refreshAllViews();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleExportMenu() {
+      document.getElementById('export-dropdown').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('export-menu-wrapper');
+      const dropdown = document.getElementById('export-dropdown');
+      if (wrapper && dropdown && !wrapper.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function handleGlobalFilterChange() {
+      globalPeriod = document.getElementById('global-period').value;
+      document.getElementById('page-period-pill').textContent = periodLabels[globalPeriod] || '2026';
+      refreshAllViews();
+    }
+
+    function handleGlobalSearch(val) {
+      globalSearchTerm = val.trim().toLowerCase();
+      if (globalSearchTerm.length > 0 && activeTab !== 'clientes') {
+        document.getElementById('filter-cliente-search').value = val;
+        switchTab('clientes');
+      } else {
+        document.getElementById('filter-cliente-search').value = val;
+        renderClientesTable();
+      }
+    }
+
+    function openClienteFicha360(clienteId) {
+      switchTab('relatorio');
+      const select = document.getElementById('relatorio-cliente-select');
+      select.value = clienteId;
+      renderFicha360();
+    }
+
+    // =========================================================
+    // 6. RENDERIZAÇÃO DOS MÓDULOS
+    // =========================================================
+    function refreshAllViews() {
+      const analytics = computeAnalytics();
+
+      // Update Top Ticker Bar
+      document.getElementById('ticker-margem').textContent = formatPct(analytics.totals.margemPct);
+      document.getElementById('ticker-bonif').textContent = formatPct(analytics.totals.bonifPct);
+      document.getElementById('ticker-ticket').textContent = formatBRL(analytics.totals.ticketMedioConta);
+      const healthEl = document.getElementById('ticker-health-status');
+      if (analytics.totals.bonifPct > BONIF_HEALTHY_LIMIT || analytics.totals.riscoCount >= 3) {
+        healthEl.textContent = 'ALERTA DE EROSÃO';
+        healthEl.className = 'text-bullion-400 font-semibold';
+      } else {
+        healthEl.textContent = 'SAÚDE NOMINAL';
+        healthEl.className = 'text-emerald-400 font-semibold';
+      }
+
+      // Sidebar Badges
+      document.getElementById('nav-badge-clientes').textContent = appState.clientes.length;
+      document.getElementById('nav-badge-vendas').textContent = analytics.vendas.length;
+      document.getElementById('nav-badge-bonif').textContent = analytics.bonificacoes.length;
+
+      populateSelectDropdowns(analytics.clientMetrics);
+      renderDashboard(analytics);
+      renderClientesTable(analytics);
+      renderVendasTable(analytics);
+      renderBonificacoesView(analytics);
+      renderRentabilidadeView(analytics);
+      renderFicha360(analytics);
+
+      lucide.createIcons();
+    }
+
+    function populateSelectDropdowns(clientMetrics) {
+      const sortedClients = [...appState.clientes].sort((a, b) => a.fantasia.localeCompare(b.fantasia));
+      const optionsHTML = sortedClients.map(c => `<option value="${c.id}">${c.fantasia} (${c.cnpj})</option>`).join('');
+
+      const vendaCliSelect = document.getElementById('venda-cliente');
+      const bonifCliSelect = document.getElementById('bonif-cliente');
+      const relatorioSelect = document.getElementById('relatorio-cliente-select');
+
+      const prevVendaCli = vendaCliSelect.value;
+      const prevBonifCli = bonifCliSelect.value;
+      const prevRelCli = relatorioSelect.value;
+
+      vendaCliSelect.innerHTML = optionsHTML;
+      bonifCliSelect.innerHTML = optionsHTML;
+      relatorioSelect.innerHTML = optionsHTML;
+
+      if (prevVendaCli && sortedClients.some(c => c.id === prevVendaCli)) vendaCliSelect.value = prevVendaCli;
+      if (prevBonifCli && sortedClients.some(c => c.id === prevBonifCli)) bonifCliSelect.value = prevBonifCli;
+      if (prevRelCli && sortedClients.some(c => c.id === prevRelCli)) relatorioSelect.value = prevRelCli;
+
+      const filterOpts = `<option value="all">Todas as Contas</option>` + sortedClients.map(c => `<option value="${c.id}">${c.fantasia}</option>`).join('');
+      const fVendaCli = document.getElementById('filter-venda-cliente');
+      const fBonifCli = document.getElementById('filter-bonif-cliente');
+      const prevFV = fVendaCli.value;
+      const prevFB = fBonifCli.value;
+      fVendaCli.innerHTML = filterOpts;
+      fBonifCli.innerHTML = filterOpts;
+      if (prevFV) fVendaCli.value = prevFV;
+      if (prevFB) fBonifCli.value = prevFB;
+
+      const vendedores = [...new Set(appState.clientes.map(c => c.vendedor))].sort();
+      const fVendSelect = document.getElementById('filter-cliente-vendedor');
+      const prevVend = fVendSelect.value;
+      fVendSelect.innerHTML = `<option value="all">Todos os Executivos</option>` + vendedores.map(v => `<option value="${v}">${v}</option>`).join('');
+      if (prevVend) fVendSelect.value = prevVend;
+
+      updateBonifImpactPreview();
+    }
+
+    // --- MÓDULO 1: VISÃO EXECUTIVA ---
+    function renderDashboard(analytics) {
+      const { totals, clientMetrics, vendas, bonificacoes } = analytics;
+
+      document.getElementById('kpi-receita-bruta').textContent = formatBRL(totals.receitaBruta);
+      document.getElementById('kpi-receita-liquida').textContent = formatBRL(totals.receitaLiquida);
+      document.getElementById('kpi-cmv').textContent = formatBRL(totals.cmv);
+      document.getElementById('kpi-cmv-pct').textContent = formatPct(totals.cmvPct);
+      document.getElementById('kpi-bonificacoes').textContent = formatBRL(totals.bonificacoes);
+      document.getElementById('kpi-bonif-pct').textContent = formatPct(totals.bonifPct);
+      document.getElementById('kpi-margem-rs').textContent = formatBRL(totals.margemRs);
+      document.getElementById('kpi-margem-rs').className = `font-mono-num text-2xl font-bold tracking-tight ${totals.margemRs >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpi-margem-pct').textContent = formatPct(totals.margemPct);
+      document.getElementById('kpi-risco-count').textContent = totals.riscoCount;
+      document.getElementById('kpi-risco-total').textContent = `/ ${clientMetrics.length} contas`;
+
+      const topRentaveis = [...clientMetrics]
+        .filter(c => c.receitaBruta > 0)
+        .sort((a, b) => b.margemLiquidaRs - a.margemLiquidaRs)
+        .slice(0, 5);
+
+      const topOfensores = [...clientMetrics]
+        .filter(c => c.receitaBruta > 0 || c.totalBonificacoes > 0)
+        .sort((a, b) => a.gapMeta - b.gapMeta)
+        .slice(0, 5);
+
+      document.getElementById('ranking-top-rentaveis').innerHTML = topRentaveis.length ? topRentaveis.map((c, idx) => `
+        <div onclick="openClienteFicha360('${c.id}')" class="px-5 py-3.5 flex items-center justify-between hover:bg-alabaster-50 cursor-pointer transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-mono-num w-6 h-6 rounded bg-obsidian-900 text-bullion-400 font-bold text-[11px] flex items-center justify-center shrink-0">0${idx + 1}</span>
+            <div class="truncate">
+              <p class="text-xs font-bold text-obsidian-900 truncate">${c.fantasia}</p>
+              <p class="font-mono-num text-[11px] text-slate-500">Fat: ${formatBRL(c.receitaBruta)} • Bonif: ${formatPct(c.bonifPct)}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-3">
+            <p class="font-mono-num text-xs font-bold text-emerald-600">${formatBRL(c.margemLiquidaRs)}</p>
+            <p class="font-mono-num text-[11px] font-semibold text-slate-600">Margem: ${formatPct(c.margemLiquidaPct)}</p>
+          </div>
+        </div>
+      `).join('') : `<div class="p-6 text-center text-xs text-slate-400">Sem dados no período selecionado.</div>`;
+
+      document.getElementById('ranking-ofensores').innerHTML = topOfensores.length ? topOfensores.map((c, idx) => `
+        <div onclick="openClienteFicha360('${c.id}')" class="px-5 py-3.5 flex items-center justify-between hover:bg-alabaster-50 cursor-pointer transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-mono-num w-6 h-6 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px] flex items-center justify-center shrink-0">0${idx + 1}</span>
+            <div class="truncate">
+              <p class="text-xs font-bold text-obsidian-900 truncate">${c.fantasia}</p>
+              <p class="font-mono-num text-[11px] text-slate-500">Bonif: <strong class="text-bullion-700">${formatPct(c.bonifPct)}</strong> (${formatBRL(c.totalBonificacoes)})</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-3">
+            <p class="font-mono-num text-xs font-bold ${c.margemLiquidaPct < c.metaMargem ? 'text-rose-600' : 'text-bullion-700'}">Margem: ${formatPct(c.margemLiquidaPct)}</p>
+            <p class="font-mono-num text-[11px] text-slate-500">Meta: ${formatPct(c.metaMargem)} (${c.gapMeta >= 0 ? '+' : ''}${c.gapMeta.toFixed(1)} p.p.)</p>
+          </div>
+        </div>
+      `).join('') : `<div class="p-6 text-center text-xs text-slate-400">Sem ofensores identificados.</div>`;
+
+      renderDashboardCharts(vendas, bonificacoes, clientMetrics);
+    }
+
+    function renderDashboardCharts(vendas, bonificacoes, clientMetrics) {
+      const mesesLabels = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const fatMensal = Array(12).fill(0);
+      const bonifMensal = Array(12).fill(0);
+      const margemMensal = Array(12).fill(0);
+
+      vendas.forEach(v => {
+        const mIdx = parseInt(v.data.split('-')[1], 10) - 1;
+        if (mIdx >= 0 && mIdx < 12) {
+          const factor = v.tipo === 'Devolução' ? -1 : 1;
+          const bruto = (Number(v.bruto) || 0) * factor;
+          const desc = (Number(v.desconto) || 0) * factor;
+          const cmv = (Number(v.cmv) || 0) * factor;
+          const imp = Math.max(0, (bruto - desc) * TAX_RATE);
+          fatMensal[mIdx] += bruto;
+          margemMensal[mIdx] += (bruto - desc - imp - cmv);
+        }
+      });
+
+      bonificacoes.forEach(b => {
+        const mIdx = parseInt(b.data.split('-')[1], 10) - 1;
+        if (mIdx >= 0 && mIdx < 12) {
+          const val = Number(b.valor) || 0;
+          bonifMensal[mIdx] += val;
+          margemMensal[mIdx] -= val;
+        }
+      });
+
+      const ctx1 = document.getElementById('chart-evolucao').getContext('2d');
+      if (chartEvolucaoInstance) chartEvolucaoInstance.destroy();
+
+      const gradEmerald = ctx1.createLinearGradient(0, 0, 0, 260);
+      gradEmerald.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+      gradEmerald.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+      chartEvolucaoInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: mesesLabels,
+          datasets: [
+            {
+              label: 'Faturamento Bruto',
+              data: fatMensal,
+              backgroundColor: '#0B0E14',
+              borderRadius: 4,
+              barPercentage: 0.65,
+              order: 2
+            },
+            {
+              label: 'Margem Líquida Real',
+              data: margemMensal,
+              type: 'line',
+              borderColor: '#10B981',
+              backgroundColor: gradEmerald,
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#10B981',
+              order: 1
+            },
+            {
+              label: 'Bonificações',
+              data: bonifMensal,
+              backgroundColor: '#D97706',
+              borderRadius: 4,
+              barPercentage: 0.65,
+              order: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            tooltip: {
+              backgroundColor: '#0B0E14',
+              titleFont: { family: 'JetBrains Mono', size: 11 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              padding: 10,
+              borderColor: '#1E2430',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#ECE9E2' },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => 'R$' + (v / 1000).toFixed(0) + 'k'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Dispersão
+      const scatterData = clientMetrics.filter(c => c.receitaBruta > 0).map(c => ({
+        x: c.receitaBruta,
+        y: Number(c.margemLiquidaPct.toFixed(1)),
+        label: c.fantasia,
+        saude: c.saude
+      }));
+
+      // Linha de referência da Meta Média (19%)
+      const maxX = Math.max(...scatterData.map(d => d.x), 300000);
+      const refLine = [{ x: 0, y: 19 }, { x: maxX * 1.05, y: 19 }];
+
+      const ctx2 = document.getElementById('chart-dispersao').getContext('2d');
+      if (chartDispersaoInstance) chartDispersaoInstance.destroy();
+      chartDispersaoInstance = new Chart(ctx2, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Contas',
+              data: scatterData,
+              backgroundColor: scatterData.map(d =>
+                d.saude === 'Saudável' ? '#10B981' :
+                d.saude === 'Atenção' ? '#D97706' : '#E11D48'
+              ),
+              borderColor: '#0B0E14',
+              borderWidth: 1.5,
+              pointRadius: 8,
+              pointHoverRadius: 10
+            },
+            {
+              label: 'Meta Referência (19%)',
+              data: refLine,
+              type: 'line',
+              borderColor: '#94A3B8',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: { boxWidth: 10, font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            tooltip: {
+              backgroundColor: '#0B0E14',
+              titleFont: { family: 'JetBrains Mono', size: 11 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 1) return 'Meta Referência: 19,0%';
+                  const raw = ctx.raw;
+                  return `${raw.label} | Fat: ${formatBRL(raw.x)} | Margem: ${raw.y}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'FATURAMENTO BRUTO (R$)', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: '#ECE9E2' },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => 'R$' + (v / 1000).toFixed(0) + 'k'
+              }
+            },
+            y: {
+              title: { display: true, text: 'MARGEM REAL (%)', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: '#ECE9E2' },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => v + '%'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // --- MÓDULO 2: CARTEIRA DE CLIENTES (COM STACKED MICRO-BARS) ---
+    function renderClientesTable(analytics = computeAnalytics()) {
+      const search = document.getElementById('filter-cliente-search').value.trim().toLowerCase();
+      const seg = document.getElementById('filter-cliente-segmento').value;
+      const status = document.getElementById('filter-cliente-status').value;
+      const vendedor = document.getElementById('filter-cliente-vendedor').value;
+
+      const filtered = analytics.clientMetrics.filter(c => {
+        const matchSearch = !search ||
+          c.fantasia.toLowerCase().includes(search) ||
+          c.razao.toLowerCase().includes(search) ||
+          c.cnpj.toLowerCase().includes(search);
+        const matchSeg = seg === 'all' || c.segmento === seg;
+        const matchStatus = status === 'all' || c.saude === status;
+        const matchVend = vendedor === 'all' || c.vendedor === vendedor;
+        return matchSearch && matchSeg && matchStatus && matchVend;
+      });
+
+      const tbody = document.getElementById('clientes-table-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhuma conta encontrada com os filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        // Proporções para a Stacked Micro-Bar (Custo + Imposto + Bonificação + Margem)
+        const base = Math.max(c.receitaBruta, 1);
+        const cmvShare = Math.min(100, Math.max(0, (c.cmv / base) * 100));
+        const taxShare = Math.min(100 - cmvShare, Math.max(0, ((c.impostos + c.descontos) / base) * 100));
+        const bonifShare = Math.min(100 - cmvShare - taxShare, Math.max(0, (c.totalBonificacoes / base) * 100));
+        const marginShare = Math.max(0, 100 - cmvShare - taxShare - bonifShare);
+
+        return `
+          <tr class="hover:bg-alabaster-50 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-obsidian-900">${c.fantasia}</div>
+              <div class="font-mono-num text-[11px] text-slate-500">${c.cnpj} • ${c.cidade}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-medium text-obsidian-900 block">${c.segmento}</span>
+              <span class="text-[11px] text-slate-500">${c.vendedor} • ${c.pagamento}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono-num font-bold text-obsidian-900">
+              ${formatBRL(c.receitaBruta)}
+            </td>
+            <td class="py-3.5 px-4">
+              <!-- Stacked Composition Micro-Bar -->
+              <div class="w-full h-2.5 bg-alabaster-200 rounded-xs overflow-hidden flex border border-alabaster-300" title="CMV: ${cmvShare.toFixed(0)}% | Imp/Desc: ${taxShare.toFixed(0)}% | Bonif: ${bonifShare.toFixed(1)}% | Margem: ${marginShare.toFixed(1)}%">
+                <div class="bg-slate-700 h-full" style="width: ${cmvShare}%"></div>
+                <div class="bg-slate-400 h-full" style="width: ${taxShare}%"></div>
+                <div class="bg-bullion-500 h-full" style="width: ${bonifShare}%"></div>
+                <div class="bg-emerald-500 h-full" style="width: ${marginShare}%"></div>
+              </div>
+              <div class="flex justify-between font-mono-num text-[10px] text-slate-400 mt-1">
+                <span>CMV ${cmvShare.toFixed(0)}%</span>
+                <span>Bonif ${c.bonifPct.toFixed(1)}%</span>
+                <span class="text-emerald-700 font-semibold">Líq ${c.margemLiquidaPct.toFixed(1)}%</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono-num">
+              <span class="font-semibold ${c.bonifPct > BONIF_HEALTHY_LIMIT ? 'text-rose-600' : 'text-bullion-700'}">${formatBRL(c.totalBonificacoes)}</span>
+              <span class="block text-[10px] text-slate-400">${formatPct(c.bonifPct)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono-num">
+              <span class="font-bold ${c.margemLiquidaPct >= c.metaMargem ? 'text-emerald-600' : 'text-rose-600'}">${formatPct(c.margemLiquidaPct)}</span>
+              <span class="block text-[10px] text-slate-400">Meta: ${formatPct(c.metaMargem)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              ${getSaudeBadgeHTML(c.saude)}
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openClienteFicha360('${c.id}')" title="Dossiê Executivo 360°" class="p-1.5 rounded-lg text-obsidian-900 hover:bg-alabaster-200 transition">
+                  <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openClienteModal('${c.id}')" title="Editar Cadastro" class="p-1.5 rounded-lg text-slate-600 hover:bg-alabaster-200 transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteCliente('${c.id}')" title="Excluir Conta" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openClienteModal(clienteId = null) {
+      const modal = document.getElementById('modal-cliente');
+      const title = document.getElementById('modal-cliente-title');
+      document.getElementById('form-cliente').reset();
+      document.getElementById('cliente-id').value = '';
+
+      if (clienteId) {
+        const cli = appState.clientes.find(c => c.id === clienteId);
+        if (cli) {
+          title.textContent = 'Editar Cadastro de Conta';
+          document.getElementById('cliente-id').value = cli.id;
+          document.getElementById('cliente-fantasia').value = cli.fantasia;
+          document.getElementById('cliente-razao').value = cli.razao;
+          document.getElementById('cliente-cnpj').value = cli.cnpj;
+          document.getElementById('cliente-segmento').value = cli.segmento;
+          document.getElementById('cliente-cidade').value = cli.cidade;
+          document.getElementById('cliente-vendedor').value = cli.vendedor;
+          document.getElementById('cliente-pagamento').value = cli.pagamento;
+          document.getElementById('cliente-limite').value = cli.limite;
+          document.getElementById('cliente-meta-margem').value = cli.metaMargem;
+        }
+      } else {
+        title.textContent = 'Cadastrar Nova Conta';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClienteModal() {
+      const modal = document.getElementById('modal-cliente');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveCliente(e) {
+      e.preventDefault();
+      const id = document.getElementById('cliente-id').value;
+      const payload = {
+        id: id || 'cli-' + Date.now(),
+        fantasia: document.getElementById('cliente-fantasia').value.trim(),
+        razao: document.getElementById('cliente-razao').value.trim(),
+        cnpj: document.getElementById('cliente-cnpj').value.trim(),
+        segmento: document.getElementById('cliente-segmento').value,
+        cidade: document.getElementById('cliente-cidade').value.trim(),
+        vendedor: document.getElementById('cliente-vendedor').value.trim(),
+        pagamento: document.getElementById('cliente-pagamento').value,
+        limite: Number(document.getElementById('cliente-limite').value) || 0,
+        metaMargem: Number(document.getElementById('cliente-meta-margem').value) || 15
+      };
+
+      if (id) {
+        const idx = appState.clientes.findIndex(c => c.id === id);
+        if (idx !== -1) appState.clientes[idx] = payload;
+        showToast('Cadastro atualizado com sucesso.', 'success');
+      } else {
+        appState.clientes.push(payload);
+        showToast('Nova conta adicionada à carteira.', 'success');
+      }
+
+      saveState();
+      closeClienteModal();
+      refreshAllViews();
+    }
+
+    function deleteCliente(id) {
+      const cli = appState.clientes.find(c => c.id === id);
+      openConfirmModal(
+        'Excluir Conta da Carteira',
+        `Deseja remover "${cli?.fantasia}" e todo o histórico financeiro vinculado?`,
+        () => {
+          appState.clientes = appState.clientes.filter(c => c.id !== id);
+          appState.vendas = appState.vendas.filter(v => v.clienteId !== id);
+          appState.bonificacoes = appState.bonificacoes.filter(b => b.clienteId !== id);
+          saveState();
+          refreshAllViews();
+          showToast('Conta e histórico removidos.', 'info');
+        }
+      );
+    }
+
+    // --- MÓDULO 3: VENDAS E MOVIMENTAÇÕES ---
+    function updateVendaPreview() {
+      const tipo = document.getElementById('venda-tipo').value;
+      const bruto = Number(document.getElementById('venda-bruto').value) || 0;
+      const cmv = Number(document.getElementById('venda-cmv').value) || 0;
+      const desconto = Number(document.getElementById('venda-desconto').value) || 0;
+
+      const factor = tipo === 'Devolução' ? -1 : 1;
+      const netBeforeTax = (bruto - desconto) * factor;
+      const tax = Math.max(0, netBeforeTax * TAX_RATE);
+      const marginRs = netBeforeTax - tax - (cmv * factor);
+      const marginPct = bruto > 0 ? (marginRs / (bruto * factor)) * 100 : 0;
+
+      const rsEl = document.getElementById('preview-op-margem-rs');
+      const pctEl = document.getElementById('preview-op-margem-pct');
+      const badgeEl = document.getElementById('preview-op-badge');
+
+      rsEl.textContent = formatBRL(marginRs);
+      rsEl.className = `font-mono-num text-lg font-bold ${marginRs >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      pctEl.textContent = formatPct(marginPct);
+
+      if (bruto === 0) {
+        badgeEl.textContent = 'AGUARDANDO';
+        badgeEl.className = 'px-2 py-0.5 rounded bg-obsidian-800 text-slate-300 font-semibold';
+      } else if (marginPct >= 18) {
+        badgeEl.textContent = 'MARGEM SAUDÁVEL';
+        badgeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+      } else if (marginPct >= 10) {
+        badgeEl.textContent = 'MARGEM MODERADA';
+        badgeEl.className = 'px-2 py-0.5 rounded bg-bullion-500/20 text-bullion-300 font-semibold';
+      } else {
+        badgeEl.textContent = 'MARGEM CRÍTICA';
+        badgeEl.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold';
+      }
+    }
+
+    function handleSaveVenda(e) {
+      e.preventDefault();
+      const novaVenda = {
+        id: 'v-' + Date.now(),
+        data: document.getElementById('venda-data').value,
+        clienteId: document.getElementById('venda-cliente').value,
+        tipo: document.getElementById('venda-tipo').value,
+        bruto: Number(document.getElementById('venda-bruto').value) || 0,
+        cmv: Number(document.getElementById('venda-cmv').value) || 0,
+        desconto: Number(document.getElementById('venda-desconto').value) || 0,
+        status: document.getElementById('venda-status').value,
+        obs: document.getElementById('venda-obs').value.trim() || 'Lançamento Comercial'
+      };
+
+      appState.vendas.unshift(novaVenda);
+      saveState();
+      document.getElementById('venda-bruto').value = '';
+      document.getElementById('venda-cmv').value = '';
+      document.getElementById('venda-desconto').value = '0';
+      document.getElementById('venda-obs').value = '';
+      updateVendaPreview();
+      refreshAllViews();
+      showToast('Operação registrada no livro razão.', 'success');
+    }
+
+    function renderVendasTable(analytics = computeAnalytics()) {
+      const fCli = document.getElementById('filter-venda-cliente').value;
+      const fTipo = document.getElementById('filter-venda-tipo').value;
+      const fStatus = document.getElementById('filter-venda-status').value;
+
+      const sorted = [...analytics.vendas]
+        .filter(v => (fCli === 'all' || v.clienteId === fCli) &&
+                     (fTipo === 'all' || v.tipo === fTipo) &&
+                     (fStatus === 'all' || v.status === fStatus))
+        .sort((a, b) => b.data.localeCompare(a.data));
+
+      const tbody = document.getElementById('vendas-table-body');
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhuma transação encontrada.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(v => {
+        const cli = appState.clientes.find(c => c.id === v.clienteId);
+        const isDev = v.tipo === 'Devolução';
+        const factor = isDev ? -1 : 1;
+        const net = (v.bruto - v.desconto) * factor;
+        const tax = Math.max(0, net * TAX_RATE);
+        const marginRs = net - tax - (v.cmv * factor);
+        const marginPct = v.bruto > 0 ? (marginRs / (v.bruto * factor)) * 100 : 0;
+
+        const statusBadge =
+          v.status === 'Pago' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          v.status === 'Em Aberto' ? 'bg-alabaster-100 text-obsidian-900 border-alabaster-300' :
+          'bg-rose-50 text-rose-700 border-rose-200';
+
+        const tipoBadge =
+          v.tipo === 'Venda' ? 'bg-obsidian-900 text-white' :
+          v.tipo === 'Devolução' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-bullion-800';
+
+        return `
+          <tr class="hover:bg-alabaster-50 transition">
+            <td class="py-3 px-4">
+              <span class="font-mono-num font-semibold text-obsidian-900 block">${formatDateBR(v.data)}</span>
+              <span class="text-[11px] text-slate-500 truncate max-w-[150px] block">${v.obs}</span>
+            </td>
+            <td class="py-3 px-4 font-bold text-obsidian-900">${cli ? cli.fantasia : 'Conta Removida'}</td>
+            <td class="py-3 px-4"><span class="font-mono-num px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${tipoBadge}">${v.tipo}</span></td>
+            <td class="py-3 px-4 text-right font-mono-num font-bold ${isDev ? 'text-rose-600' : 'text-obsidian-900'}">${isDev ? '-' : ''}${formatBRL(v.bruto)}</td>
+            <td class="py-3 px-4 text-right font-mono-num text-slate-500">${formatBRL(v.desconto + v.cmv)}</td>
+            <td class="py-3 px-4 text-right font-mono-num">
+              <span class="font-bold ${marginRs >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(marginRs)}</span>
+              <span class="block text-[10px] text-slate-400">${formatPct(marginPct)}</span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="font-mono-num px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${statusBadge}">${v.status}</span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="deleteVenda('${v.id}')" title="Estornar / Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function deleteVenda(id) {
+      openConfirmModal(
+        'Excluir Operação',
+        'Deseja remover esta transação? Todos os indicadores financeiros serão recalculados.',
+        () => {
+          appState.vendas = appState.vendas.filter(v => v.id !== id);
+          saveState();
+          refreshAllViews();
+          showToast('Operação removida.', 'info');
+        }
+      );
+    }
+
+    // --- MÓDULO 4: CONTROLE DE BONIFICAÇÕES ---
+    function updateBonifImpactPreview() {
+      const cliId = document.getElementById('bonif-cliente').value;
+      const extraVal = Number(document.getElementById('bonif-valor').value) || 0;
+      const analytics = computeAnalytics();
+      const cli = analytics.clientMetrics.find(c => c.id === cliId);
+
+      if (!cli) return;
+
+      const curRatio = cli.bonifPct;
+      const newBonifTotal = cli.totalBonificacoes + extraVal;
+      const newRatio = cli.receitaBruta > 0 ? (newBonifTotal / cli.receitaBruta) * 100 : 0;
+
+      const curMargin = cli.margemLiquidaPct;
+      const newMarginRs = cli.margemLiquidaRs - extraVal;
+      const newMargin = cli.receitaBruta > 0 ? (newMarginRs / cli.receitaBruta) * 100 : 0;
+
+      document.getElementById('bonif-sim-ratio').textContent = `${formatPct(curRatio)} → ${formatPct(newRatio)}`;
+      document.getElementById('bonif-sim-ratio').className = `font-mono-num font-bold ${newRatio > BONIF_HEALTHY_LIMIT ? 'text-rose-600' : 'text-obsidian-900'}`;
+
+      document.getElementById('bonif-sim-margin').textContent = `${formatPct(curMargin)} → ${formatPct(newMargin)}`;
+      document.getElementById('bonif-sim-margin').className = `font-mono-num font-bold ${newMargin < cli.metaMargem ? 'text-rose-600' : 'text-emerald-600'}`;
+
+      const warnEl = document.getElementById('bonif-sim-warning');
+      if (newRatio > BONIF_HEALTHY_LIMIT && extraVal > 0) {
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    function handleSaveBonificacao(e) {
+      e.preventDefault();
+      const novaBonif = {
+        id: 'b-' + Date.now(),
+        data: document.getElementById('bonif-data').value,
+        clienteId: document.getElementById('bonif-cliente').value,
+        tipo: document.getElementById('bonif-tipo').value,
+        valor: Number(document.getElementById('bonif-valor').value) || 0,
+        motivo: document.getElementById('bonif-motivo').value.trim()
+      };
+
+      appState.bonificacoes.unshift(novaBonif);
+      saveState();
+      document.getElementById('bonif-valor').value = '';
+      document.getElementById('bonif-motivo').value = '';
+      refreshAllViews();
+      showToast('Bonificação registrada e deduzida da margem líquida.', 'success');
+    }
+
+    function renderBonificacoesView(analytics = computeAnalytics()) {
+      const offenders = analytics.clientMetrics.filter(c => c.bonifPct > BONIF_HEALTHY_LIMIT);
+      const banner = document.getElementById('bonif-alert-banner');
+      if (offenders.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('bonif-alert-text').innerHTML =
+          `Contas com exposição acima da política máxima de 8,0%: <strong class="font-mono-num text-white">${offenders.map(o => `${o.fantasia} (${formatPct(o.bonifPct)})`).join(' • ')}</strong>.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const sortedByBonif = [...analytics.clientMetrics]
+        .filter(c => c.receitaBruta > 0 || c.totalBonificacoes > 0)
+        .sort((a, b) => b.bonifPct - a.bonifPct);
+
+      document.getElementById('bonif-thermometer-grid').innerHTML = sortedByBonif.map(c => {
+        const pctBar = Math.min(100, (c.bonifPct / 15) * 100);
+        const isOver = c.bonifPct > BONIF_HEALTHY_LIMIT;
+        const barColor = isOver ? 'bg-rose-600' : c.bonifPct > 5 ? 'bg-bullion-500' : 'bg-emerald-500';
+        return `
+          <div class="p-3.5 rounded-lg border ${isOver ? 'border-rose-300 bg-rose-50/40' : 'border-alabaster-300 bg-alabaster-50'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-obsidian-900 truncate">${c.fantasia}</span>
+              <span class="font-mono-num text-xs font-extrabold ${isOver ? 'text-rose-600' : 'text-obsidian-900'}">${formatPct(c.bonifPct)}</span>
+            </div>
+            <div class="w-full h-2 bg-alabaster-200 rounded-xs overflow-hidden mb-2 relative">
+              <div class="h-full ${barColor}" style="width: ${pctBar}%"></div>
+            </div>
+            <div class="flex justify-between font-mono-num text-[10px] text-slate-500">
+              <span>${formatBRL(c.totalBonificacoes)}</span>
+              <span class="uppercase font-semibold ${isOver ? 'text-rose-600' : 'text-emerald-700'}">${isOver ? 'EXCEDIDO' : 'CONFORME'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderBonificacoesTable(analytics);
+    }
+
+    function renderBonificacoesTable(analytics = computeAnalytics()) {
+      const fCli = document.getElementById('filter-bonif-cliente').value;
+      const sorted = [...analytics.bonificacoes]
+        .filter(b => fCli === 'all' || b.clienteId === fCli)
+        .sort((a, b) => b.data.localeCompare(a.data));
+
+      const tbody = document.getElementById('bonificacoes-table-body');
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhuma bonificação registrada.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(b => {
+        const cli = appState.clientes.find(c => c.id === b.clienteId);
+        return `
+          <tr class="hover:bg-alabaster-50 transition">
+            <td class="py-3 px-4 font-mono-num font-semibold text-obsidian-900">${formatDateBR(b.data)}</td>
+            <td class="py-3 px-4 font-bold text-obsidian-900">${cli ? cli.fantasia : '—'}</td>
+            <td class="py-3 px-4"><span class="font-mono-num px-2 py-0.5 rounded bg-amber-50 text-bullion-800 border border-amber-200 text-[10px] font-semibold uppercase">${b.tipo}</span></td>
+            <td class="py-3 px-4 text-slate-600">${b.motivo}</td>
+            <td class="py-3 px-4 text-right font-mono-num font-bold text-bullion-700">${formatBRL(b.valor)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="deleteBonificacao('${b.id}')" title="Excluir Bonificação" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function deleteBonificacao(id) {
+      openConfirmModal(
+        'Excluir Bonificação',
+        'Deseja remover este registro de bonificação? A margem líquida será recalculada.',
+        () => {
+          appState.bonificacoes = appState.bonificacoes.filter(b => b.id !== id);
+          saveState();
+          refreshAllViews();
+          showToast('Bonificação removida.', 'info');
+        }
+      );
+    }
+
+    // --- MÓDULO 5: MATRIZ DE RENTABILIDADE & MAPA ESTRATÉGICO ---
+    function renderRentabilidadeView(analytics = computeAnalytics()) {
+      const { clientMetrics } = analytics;
+
+      const qEstrelas = clientMetrics.filter(c => c.quadrante === 'Estrela');
+      const qGeradores = clientMetrics.filter(c => c.quadrante === 'Gerador de Caixa');
+      const qConsumidores = clientMetrics.filter(c => c.quadrante === 'Consumidor de Margem');
+      const qCriticos = clientMetrics.filter(c => c.quadrante === 'Crítico');
+
+      document.getElementById('quad-estrelas-count').textContent = qEstrelas.length;
+      document.getElementById('quad-geradores-count').textContent = qGeradores.length;
+      document.getElementById('quad-consumidores-count').textContent = qConsumidores.length;
+      document.getElementById('quad-criticos-count').textContent = qCriticos.length;
+
+      const renderMiniList = (arr, colorClass) => arr.length
+        ? arr.map(c => `
+            <div onclick="openClienteFicha360('${c.id}')" class="flex items-center justify-between py-1.5 px-2.5 rounded bg-alabaster-50 hover:bg-alabaster-200/70 border border-alabaster-200 cursor-pointer transition">
+              <span class="font-semibold text-obsidian-900 truncate pr-2">${c.fantasia}</span>
+              <span class="font-mono-num font-bold ${colorClass} shrink-0">${formatPct(c.margemLiquidaPct)}</span>
+            </div>
+          `).join('')
+        : `<p class="text-[11px] text-slate-400 italic">Nenhuma conta classificada.</p>`;
+
+      document.getElementById('quad-estrelas-list').innerHTML = renderMiniList(qEstrelas, 'text-emerald-600');
+      document.getElementById('quad-geradores-list').innerHTML = renderMiniList(qGeradores, 'text-sky-600');
+      document.getElementById('quad-consumidores-list').innerHTML = renderMiniList(qConsumidores, 'text-bullion-700');
+      document.getElementById('quad-criticos-list').innerHTML = renderMiniList(qCriticos, 'text-rose-600');
+
+      // Render Interactive Strategic Matrix Bubbles
+      renderStrategicMatrixBoard(clientMetrics);
+      renderRentabilidadeTable(analytics);
+    }
+
+    function renderStrategicMatrixBoard(clientMetrics) {
+      const layer = document.getElementById('matrix-bubbles-layer');
+      const active = clientMetrics.filter(c => c.receitaBruta > 0);
+      if (!active.length) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const maxRev = Math.max(...active.map(c => c.receitaBruta), 100000);
+      const maxMargin = Math.max(...active.map(c => c.margemLiquidaPct), 30);
+      const minMargin = Math.min(...active.map(c => c.margemLiquidaPct), -5);
+      const marginSpan = Math.max(maxMargin - minMargin, 20);
+      const maxProfit = Math.max(...active.map(c => Math.max(c.margemLiquidaRs, 10000)));
+
+      layer.innerHTML = active.map(c => {
+        // X position: 12% to 88% based on revenue
+        const xPct = 12 + (c.receitaBruta / maxRev) * 76;
+        // Y position (bottom): 15% to 82% based on margin %
+        const yPct = 15 + ((c.margemLiquidaPct - minMargin) / marginSpan) * 67;
+        // Bubble size: 32px to 60px proportional to net profit
+        const sizePx = 34 + (Math.max(0, c.margemLiquidaRs) / maxProfit) * 26;
+
+        const colorStyle =
+          c.quadrante === 'Estrela' ? 'bg-emerald-500/90 border-obsidian-900 text-white' :
+          c.quadrante === 'Gerador de Caixa' ? 'bg-sky-500/90 border-obsidian-900 text-white' :
+          c.quadrante === 'Consumidor de Margem' ? 'bg-bullion-500/95 border-obsidian-900 text-obsidian-950' :
+          'bg-rose-600/90 border-obsidian-900 text-white';
+
+        const shortName = c.fantasia.split(' ').slice(0, 2).join(' ');
+
+        return `
+          <div onclick="openClienteFicha360('${c.id}')"
+               title="${c.fantasia} | Fat: ${formatBRL(c.receitaBruta)} | Margem: ${formatPct(c.margemLiquidaPct)} | Lucro: ${formatBRL(c.margemLiquidaRs)}"
+               style="left: ${xPct}%; bottom: ${yPct}%; width: ${sizePx}px; height: ${sizePx}px; transform: translate(-50%, 50%);"
+               class="absolute rounded-full border-2 ${colorStyle} flex flex-col items-center justify-center cursor-pointer shadow-md hover:scale-110 transition-transform group z-10">
+            <span class="font-mono-num text-[9px] font-extrabold leading-none">${c.margemLiquidaPct.toFixed(0)}%</span>
+            <span class="font-mono-num text-[9px] font-bold bg-obsidian-900 text-white px-1.5 py-0.5 rounded whitespace-nowrap mt-1 opacity-90 group-hover:opacity-100 pointer-events-none">
+              ${shortName}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRentabilidadeTable(analytics = computeAnalytics()) {
+      const fQuad = document.getElementById('filter-dre-quadrante').value;
+      const rows = analytics.clientMetrics
+        .filter(c => fQuad === 'all' || c.quadrante === fQuad)
+        .sort((a, b) => b.receitaBruta - a.receitaBruta);
+
+      const tbody = document.getElementById('dre-table-body');
+      tbody.innerHTML = rows.map(c => {
+        const quadBadge =
+          c.quadrante === 'Estrela' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          c.quadrante === 'Gerador de Caixa' ? 'bg-sky-50 text-sky-700 border-sky-200' :
+          c.quadrante === 'Consumidor de Margem' ? 'bg-amber-50 text-bullion-700 border-amber-200' :
+          'bg-rose-50 text-rose-700 border-rose-200';
+
+        return `
+          <tr onclick="openClienteFicha360('${c.id}')" class="hover:bg-alabaster-50 cursor-pointer transition">
+            <td class="py-3.5 px-4 font-bold text-obsidian-900">${c.fantasia}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num font-semibold text-obsidian-900">${formatBRL(c.receitaBruta)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num text-slate-500">-${formatBRL(c.descontos + c.impostos)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num text-slate-500">-${formatBRL(c.cmv)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num font-medium text-bullion-700">-${formatBRL(c.totalBonificacoes)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num font-bold ${c.margemLiquidaRs >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(c.margemLiquidaRs)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num font-bold ${c.margemLiquidaPct >= c.metaMargem ? 'text-emerald-600' : 'text-rose-600'}">${formatPct(c.margemLiquidaPct)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num text-slate-500">${formatPct(c.metaMargem)}</td>
+            <td class="py-3.5 px-3 text-right font-mono-num font-bold ${c.gapMeta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+              ${c.gapMeta >= 0 ? '+' : ''}${c.gapMeta.toFixed(1)} p.p.
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="font-mono-num px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${quadBadge}">${c.quadrante}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- MÓDULO 6: DOSSIÊ INDIVIDUAL 360° ---
+    function renderFicha360(analytics = computeAnalytics()) {
+      const select = document.getElementById('relatorio-cliente-select');
+      const cliId = select.value || (appState.clientes[0] && appState.clientes[0].id);
+      if (!cliId) return;
+
+      const c = analytics.clientMetrics.find(item => item.id === cliId);
+      if (!c) return;
+
+      document.getElementById('print-date-label').textContent = `EMISSÃO: ${new Date().toLocaleDateString('pt-BR')}`;
+      document.getElementById('ficha-nome').textContent = c.fantasia;
+      document.getElementById('ficha-razao-cnpj').textContent = `${c.razao} • CNPJ: ${c.cnpj} • ${c.cidade} • ${c.segmento}`;
+      document.getElementById('ficha-vendedor').textContent = c.vendedor;
+      document.getElementById('ficha-pagamento').textContent = c.pagamento;
+      document.getElementById('ficha-limite').textContent = formatBRL(c.limite);
+      document.getElementById('ficha-saude-badge').outerHTML = `<span id="ficha-saude-badge">${getSaudeBadgeHTML(c.saude)}</span>`;
+      document.getElementById('ficha-quadrante-badge').textContent = `QUADRANTE: ${c.quadrante.toUpperCase()}`;
+
+      // Rating Stamp Styling
+      const stampEl = document.getElementById('ficha-rating-stamp');
+      const gradeEl = document.getElementById('ficha-rating-grade');
+      gradeEl.textContent = c.rating;
+      if (c.rating === 'AAA' || c.rating === 'A') {
+        stampEl.className = 'w-16 h-16 rounded-xl bg-obsidian-900 text-emerald-400 border-2 border-emerald-500/60 flex flex-col items-center justify-center shrink-0';
+        gradeEl.className = 'font-mono-num text-xl font-extrabold leading-none mt-0.5';
+      } else if (c.rating === 'B') {
+        stampEl.className = 'w-16 h-16 rounded-xl bg-obsidian-900 text-bullion-400 border-2 border-bullion-500/60 flex flex-col items-center justify-center shrink-0';
+        gradeEl.className = 'font-mono-num text-xl font-extrabold leading-none mt-0.5';
+      } else {
+        stampEl.className = 'w-16 h-16 rounded-xl bg-rose-950 text-rose-400 border-2 border-rose-500 flex flex-col items-center justify-center shrink-0';
+        gradeEl.className = 'font-mono-num text-xs font-extrabold leading-tight text-center mt-0.5';
+      }
+
+      // KPIs Individuais
+      document.getElementById('ficha-kpi-bruto').textContent = formatBRL(c.receitaBruta);
+      document.getElementById('ficha-kpi-custos').textContent = formatBRL(c.cmv + c.descontos + c.impostos);
+      document.getElementById('ficha-kpi-bonif').textContent = `${formatBRL(c.totalBonificacoes)} (${formatPct(c.bonifPct)})`;
+      document.getElementById('ficha-kpi-margem').textContent = formatBRL(c.margemLiquidaRs);
+      document.getElementById('ficha-kpi-margem').className = `font-mono-num text-lg font-bold mt-1 ${c.margemLiquidaRs >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('ficha-kpi-meta').textContent = `${formatPct(c.margemLiquidaPct)} / ${formatPct(c.metaMargem)}`;
+
+      // Diagnóstico Executivo
+      const diagBox = document.getElementById('ficha-diagnostico-box');
+      const diagTitulo = document.getElementById('ficha-diag-titulo');
+      const diagTexto = document.getElementById('ficha-diag-texto');
+
+      if (c.saude === 'Saudável') {
+        diagBox.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 text-emerald-950 flex items-start gap-3.5';
+        diagTitulo.textContent = `Parecer Comitê [RATING ${c.rating}]: Conta Saudável e Geradora de Valor`;
+        diagTexto.textContent = `A conta entrega margem líquida real de ${formatPct(c.margemLiquidaPct)}, superando a meta mínima de ${formatPct(c.metaMargem)} (+${c.gapMeta.toFixed(1)} p.p.). Exposição de bonificações controlada em ${formatPct(c.bonifPct)}. Diretriz: preservar política comercial e expandir mix de maior valor agregado.`;
+      } else if (c.saude === 'Atenção') {
+        diagBox.className = 'mt-5 p-4 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 flex items-start gap-3.5';
+        diagTitulo.textContent = `Parecer Comitê [RATING ${c.rating}]: Alerta de Compressão de Margem`;
+        diagTexto.textContent = `Rentabilidade real de ${formatPct(c.margemLiquidaPct)} pressionada frente à meta de ${formatPct(c.metaMargem)}, com bonificações acumuladas de ${formatPct(c.bonifPct)} (${formatBRL(c.totalBonificacoes)}). Diretriz: condicionar novas verbas cooperadas ao incremento de volume em SKUs de alta margem.`;
+      } else {
+        diagBox.className = 'mt-5 p-4 rounded-xl border border-rose-300 bg-rose-50/70 text-rose-950 flex items-start gap-3.5';
+        diagTitulo.textContent = `Parecer Comitê [RATING ${c.rating}]: Erosão Crítica de Rentabilidade`;
+        diagTexto.textContent = `Gap negativo de ${c.gapMeta.toFixed(1)} p.p. em relação à meta (${formatPct(c.metaMargem)}), causado por bonificações de ${formatPct(c.bonifPct)} (${formatBRL(c.totalBonificacoes)}) e descontos comerciais. Diretriz imediata: suspender concessões extras de bonificação e convocar revisão contratual.`;
+      }
+
+      // Extrato Cronológico
+      const cliVendas = analytics.vendas.filter(v => v.clienteId === cliId).map(v => ({
+        data: v.data,
+        categoria: v.tipo,
+        desc: `${v.obs} (${v.status})`,
+        valor: v.tipo === 'Devolução' ? -v.bruto : v.bruto,
+        isBonif: false
+      }));
+
+      const cliBonifs = analytics.bonificacoes.filter(b => b.clienteId === cliId).map(b => ({
+        data: b.data,
+        categoria: `Bonif. (${b.tipo})`,
+        desc: b.motivo,
+        valor: -b.valor,
+        isBonif: true
+      }));
+
+      const timeline = [...cliVendas, ...cliBonifs].sort((a, b) => b.data.localeCompare(a.data));
+      const extratoBody = document.getElementById('ficha-extrato-body');
+
+      extratoBody.innerHTML = timeline.length ? timeline.map(item => `
+        <tr class="hover:bg-alabaster-50">
+          <td class="py-2.5 px-4 font-mono-num font-medium text-obsidian-900">${formatDateBR(item.data)}</td>
+          <td class="py-2.5 px-4">
+            <span class="font-mono-num px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${item.isBonif ? 'bg-amber-50 text-bullion-800 border border-amber-200' : 'bg-alabaster-100 text-obsidian-900 border border-alabaster-300'}">
+              ${item.categoria}
+            </span>
+          </td>
+          <td class="py-2.5 px-4 text-slate-600">${item.desc}</td>
+          <td class="py-2.5 px-4 text-right font-mono-num font-bold ${item.valor >= 0 ? 'text-obsidian-900' : 'text-rose-600'}">
+            ${formatBRL(item.valor)}
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sem eventos registrados no período.</td></tr>`;
+
+      // Chart Ficha 360
+      const meses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const comprasMes = Array(12).fill(0);
+      const bonifMes = Array(12).fill(0);
+
+      analytics.vendas.filter(v => v.clienteId === cliId).forEach(v => {
+        const m = parseInt(v.data.split('-')[1], 10) - 1;
+        if (m >= 0 && m < 12) comprasMes[m] += (v.tipo === 'Devolução' ? -v.bruto : v.bruto);
+      });
+      analytics.bonificacoes.filter(b => b.clienteId === cliId).forEach(b => {
+        const m = parseInt(b.data.split('-')[1], 10) - 1;
+        if (m >= 0 && m < 12) bonifMes[m] += b.valor;
+      });
+
+      const ctxFicha = document.getElementById('chart-ficha-cliente').getContext('2d');
+      if (chartFichaInstance) chartFichaInstance.destroy();
+      chartFichaInstance = new Chart(ctxFicha, {
+        type: 'bar',
+        data: {
+          labels: meses,
+          datasets: [
+            {
+              label: 'Compras Brutas',
+              data: comprasMes,
+              backgroundColor: '#0B0E14',
+              borderRadius: 4
+            },
+            {
+              label: 'Bonificações',
+              data: bonifMes,
+              backgroundColor: '#D97706',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 8, font: { family: 'JetBrains Mono', size: 10 } } },
+            tooltip: {
+              backgroundColor: '#0B0E14',
+              titleFont: { family: 'JetBrains Mono', size: 11 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#ECE9E2' },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 }, callback: v => 'R$' + (v / 1000).toFixed(0) + 'k' }
+            },
+            x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } }
+          }
+        }
+      });
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 7. EXPORTAÇÃO CSV / JSON E IMPORTAÇÃO
+    // =========================================================
+    function exportCSV() {
+      const { clientMetrics } = computeAnalytics();
+      const headers = [
+        'Cliente', 'Razao Social', 'CNPJ', 'Segmento', 'Cidade/UF', 'Executivo',
+        'Receita Bruta', 'CMV', 'Bonificacoes', 'Bonif %', 'Margem Liquida R$', 'Margem %', 'Meta %', 'Rating', 'Quadrante'
+      ];
+
+      const lines = clientMetrics.map(c => [
+        `"${c.fantasia}"`, `"${c.razao}"`, `"${c.cnpj}"`, `"${c.segmento}"`, `"${c.cidade}"`, `"${c.vendedor}"`,
+        c.receitaBruta.toFixed(2), c.cmv.toFixed(2), c.totalBonificacoes.toFixed(2),
+        c.bonifPct.toFixed(2), c.margemLiquidaRs.toFixed(2), c.margemLiquidaPct.toFixed(2),
+        c.metaMargem.toFixed(2), `"${c.rating}"`, `"${c.quadrante}"`
+      ].join(';'));
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...lines].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fincore_carteira_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toggleExportMenu();
+      showToast('Planilha CSV exportada com sucesso.', 'success');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fincore_snapshot_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toggleExportMenu();
+      showToast('Snapshot JSON baixado.', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.clientes) && Array.isArray(imported.vendas)) {
+            appState = {
+              clientes: imported.clientes,
+              vendas: imported.vendas,
+              bonificacoes: imported.bonificacoes || []
+            };
+            saveState();
+            refreshAllViews();
+            showToast('Dados importados e sincronizados.', 'success');
+          } else {
+            showToast('Arquivo JSON incompatível.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao ler arquivo JSON.', 'error');
+        }
+        event.target.value = '';
+        toggleExportMenu();
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // 8. TOAST NOTIFICATIONS & CONFIRM MODAL
+    // =========================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'success' ? 'bg-obsidian-900 text-white border-emerald-500' :
+        type === 'error' ? 'bg-rose-950 text-white border-rose-500' :
+        'bg-obsidian-900 text-white border-bullion-500';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-lg shadow-xl border-l-4 font-mono-num text-xs font-medium transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let pendingConfirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    // =========================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const defaultDate = '2026-12-05';
+      document.getElementById('venda-data').value = defaultDate;
+      document.getElementById('bonif-data').value = defaultDate;
+
+      loadState();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
