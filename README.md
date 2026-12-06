@@ -1,19 +1,12 @@
+<img width="1920" height="1080" alt="FinCore B2B Banner de Apresentação" src="https://raw.githubusercontent.com/jcbdcarlos12-commits/fincore-b2b/main/banner.png" />
 
-<img width="1920" height="1080" alt="Financial Terminal Banner Cover" src="https://github.com/user-attachments/assets/e42b5ce6-2080-46fc-bfaa-37d7c7403b2c" />
 # FinCore B2B — Terminal de Inteligência Comercial & Rentabilidade
 
 Aplicação web profissional desenvolvida para substituir planilhas operacionais por uma plataforma integrada de análise financeira e comercial de carteira B2B.
 
-🔗 **Aceder à Aplicação Online:** [jcbdcarlos12-commits.github.io/fincore-b2b](https://jcbdcarlos12-commits.github.io/fincore-b2b/)
+🔗 **Acesser à Aplicação Online:** [jcbdcarlos12-commits.github.io/fincore-b2b](https://jcbdcarlos12-commits.github.io/fincore-b2b/)
 
 ---
-
-## Visão Geral do Sistema
-
-
-
-
-
 
 ## Módulos Integrados
 * **Dashboard Executivo & Rankings:** KPIs consolidados em tempo real (Receita Bruta/Líquida, CMV, Bonificações, Margem Líquida Real), gráfico de dispersão (Volume vs. Margem %) e rankings de clientes mais rentáveis vs. ofensores de margem.
