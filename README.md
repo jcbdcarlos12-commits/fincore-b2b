@@ -1,4 +1,5 @@
-<img width="1920" height="1080" alt="FinCore B2B Banner de Apresentação" src="https://raw.githubusercontent.com/jcbdcarlos12-commits/fincore-b2b/main/banner.png" />
+<img width="1920" height="1080" alt="Financial Terminal Banner Cover (2)" src="https://github.com/user-attachments/assets/88daafa7-84af-4f67-a507-432e95ab3bd2" />
+
 
 # FinCore B2B — Terminal de Inteligência Comercial & Rentabilidade
 
