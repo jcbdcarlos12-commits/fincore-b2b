@@ -1,3 +1,4 @@
+
 <img width="1920" height="1080" alt="Financial Terminal Banner Cover" src="https://github.com/user-attachments/assets/e42b5ce6-2080-46fc-bfaa-37d7c7403b2c" />
 # FinCore B2B — Terminal de Inteligência Comercial & Rentabilidade
 
@@ -9,9 +10,9 @@ Aplicação web profissional desenvolvida para substituir planilhas operacionais
 
 ## Visão Geral do Sistema
 
-![Dashboard FinCore B2B](COLE-AQUI-A-IMAGEM-OU-ARRASTE-PARA-CA)
 
----![Uploading Financial Terminal Banner Cover.png…]()
+
+
 
 
 ## Módulos Integrados
